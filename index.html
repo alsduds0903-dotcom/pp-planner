@@ -20,8 +20,13 @@
     body {
       background-color: #F2F2F7;
       color: #1C1C1E;
-      padding-top: max(env(safe-area-inset-top), 12px);
-      padding-bottom: max(env(safe-area-inset-bottom), 16px);
+      margin: 0;
+      overflow: hidden;
+    }
+    .app-shell {
+      height: 100dvh;
+      padding-top: max(env(safe-area-inset-top), 14px);
+      padding-bottom: max(env(safe-area-inset-bottom), 14px);
     }
     .ios-glass {
       background: rgba(255, 255, 255, 0.85);
@@ -36,19 +41,36 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mic-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
     @keyframes msgSlide {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .msg-in { animation: msgSlide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 59, 48, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
+    }
+    .mic-recording {
+      background-color: #FF3B30 !important;
+      color: #FFFFFF !important;
+      transform: scale(1.08);
+      animation: pulseRing 1.2s infinite;
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center">
+<body class="flex justify-center">
 
-  <div class="w-full max-w-md px-4 flex flex-col gap-3 h-[100dvh] pb-4">
+  <div class="app-shell w-full max-w-md px-4 flex flex-col gap-3">
 
-    <!-- 상단 헤더: PP & Perfect Program -->
-    <header class="pt-1 px-1 flex items-center justify-between shrink-0">
+    <!-- 상단 깔끔한 헤더: PP & Perfect Program -->
+    <header class="px-1 flex items-center justify-between shrink-0">
       <div class="flex items-center gap-3">
         <div onclick="winkLogo()" class="w-10 h-10 rounded-2xl bg-[#1C1C1E] flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition shrink-0">
           <svg id="ppLogoSvg" viewBox="0 0 64 64" class="w-6 h-6">
@@ -80,26 +102,7 @@
       </div>
     </header>
 
-    <!-- 상단 실시간 라이브 위젯 스트립 (날씨 + 핵심 환율 원터치 확인) -->
-    <div class="grid grid-cols-2 gap-2 shrink-0">
-      <button type="button" onclick="quickAsk('오늘 날씨 자세히 알려줘')" class="ios-card px-3.5 py-2.5 flex items-center justify-between text-left active:scale-[0.98] transition">
-        <div class="min-w-0">
-          <p id="liveWeatherLoc" class="text-[11px] font-medium text-[#8E8E93] truncate">날씨 동기화 중...</p>
-          <p id="liveWeatherVal" class="text-[14px] font-bold text-[#1C1C1E] mt-0.5 truncate">--°C · 확인 중</p>
-        </div>
-        <span id="liveWeatherBadge" class="text-[18px] shrink-0 ml-1">☀️</span>
-      </button>
-
-      <button type="button" onclick="quickAsk('주요 환율 대부분 알려줘')" class="ios-card px-3.5 py-2.5 flex items-center justify-between text-left active:scale-[0.98] transition">
-        <div class="min-w-0">
-          <p class="text-[11px] font-medium text-[#8E8E93] truncate">실시간 환율 (USD · EUR)</p>
-          <p id="liveFxVal" class="text-[13px] font-bold text-[#1C1C1E] mt-0.5 truncate">로딩 중...</p>
-        </div>
-        <span class="text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 px-2 py-0.5 rounded-full shrink-0 ml-1">14국</span>
-      </button>
-    </div>
-
-    <!-- 모드 전환 스위치: AI 비서 대화 vs 비서 콘솔 (환율계산기·날씨·메모) -->
+    <!-- 모드 전환 스위치 -->
     <div class="bg-[#E5E5EA]/90 p-1 rounded-2xl grid grid-cols-2 text-[13px] font-medium shrink-0">
       <button type="button" id="tab-chat" onclick="setTab('chat')" class="py-1.5 rounded-xl bg-white text-[#1C1C1E] font-semibold shadow-2xs transition">
         AI 비서 대화
@@ -114,6 +117,15 @@
 
       <!-- 대화 피드 -->
       <div id="chatStream" class="flex-1 ios-card p-4 overflow-y-auto flex flex-col gap-3.5 no-scrollbar"></div>
+
+      <!-- 음성 녹음 중 안내 배너 -->
+      <div id="voiceBanner" class="hidden px-3.5 py-2 rounded-2xl bg-[#1C1C1E] text-white text-[12px] font-medium flex items-center justify-between shrink-0 msg-in">
+        <span class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#FF3B30] animate-ping"></span>
+          <span>듣고 있습니다... 말씀하신 뒤 손가락을 떼세요</span>
+        </span>
+        <span class="text-[#8E8E93] text-[11px]">음성 인식</span>
+      </div>
 
       <!-- 원터치 비서 명령 칩 -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5">
@@ -134,15 +146,30 @@
         </button>
       </div>
 
-      <!-- 메시지 입력창 -->
+      <!-- 하단 입력창 + 꾹 누르는 마이크 버튼 + 전송 버튼 -->
       <div class="ios-card p-2 flex items-center gap-2 shrink-0">
         <input
           id="userInput"
           type="text"
-          placeholder="날씨, 환율, 계산, 메모, 알림 무엇이든 물어보세요"
-          class="flex-1 bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 text-[14px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
+          placeholder="피피에게 말 걸기..."
+          class="flex-1 bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 text-[14px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none min-w-0"
           onkeydown="if(!event.isComposing && event.key==='Enter'){ event.preventDefault(); sendMessage(); }"
         />
+
+        <!-- 꾹 눌러서 음성 입력 버튼 -->
+        <button
+          type="button"
+          id="micHoldBtn"
+          aria-label="꾹 눌러서 음성으로 말하기"
+          class="mic-btn w-10 h-10 rounded-xl bg-[#F2F2F7] text-[#1C1C1E] flex items-center justify-center shrink-0 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <rect x="9" y="2" width="6" height="11" rx="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
+          </svg>
+        </button>
+
+        <!-- 텍스트 전송 버튼 -->
         <button type="button" onclick="sendMessage()" class="w-10 h-10 rounded-xl bg-[#1C1C1E] text-white flex items-center justify-center shrink-0 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
         </button>
@@ -202,10 +229,9 @@
           </div>
         </div>
 
-        <!-- 주요 14개국 환율 요약 리스트 -->
-        <details class="group">
+        <details class="group" open>
           <summary class="text-[12px] font-semibold text-[#007AFF] cursor-pointer select-none list-none flex items-center justify-between pt-1">
-            <span>주요 14개국 전체 환율표 펼치기</span>
+            <span>주요 14개국 전체 환율표</span>
             <span class="text-[11px] text-[#8E8E93]" id="fxUpdatedTime">실시간 기준</span>
           </summary>
           <div id="allRatesGrid" class="mt-2.5 grid grid-cols-2 gap-1.5 text-[12px]"></div>
@@ -287,7 +313,7 @@
     }
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const STORAGE_KEY = 'pp_perfect_program_v3';
+    const STORAGE_KEY = 'pp_perfect_program_v4';
 
     const CURRENCY_META = [
       { code: 'USD', flag: '🇺🇸', name: '미국 달러', unit: 1, aliases: ['달러', '불', '미국', 'usd'] },
@@ -318,12 +344,12 @@
     let state = {
       tab: 'chat',
       memos: [
-        { id: 1, text: 'PP(Perfect Program) 실시간 날씨·환율 엔진 가동', time: '시스템 기록' }
+        { id: 1, text: 'PP(Perfect Program) 온라인 가동 시작', time: '시스템 기본 기록' }
       ],
       messages: [
         {
           sender: 'pp',
-          text: '반갑습니다. 완벽한 프로그램, 피피(PP)입니다.\n이제 실시간 날씨와 전 세계 14개국 환율 계산, 메모, 푸시 호출까지 모두 한곳에서 처리합니다.\n\n"오늘 날씨", "주요 환율 전체", "150유로 얼마야?", "로마 날씨"처럼 편하게 물어보세요!'
+          text: '반갑습니다! 완벽한 프로그램, 피피(PP)입니다.\n오늘 어떤 이야기로 시작해 볼까요?'
         }
       ]
     };
@@ -367,6 +393,97 @@
       }, 600);
     }
 
+    // ==================== 꾹 누르기 음성 입력 (Press & Hold Mic) ====================
+    function initHoldMicrophone() {
+      const micBtn = document.getElementById('micHoldBtn');
+      const inputEl = document.getElementById('userInput');
+      const voiceBanner = document.getElementById('voiceBanner');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      let recognition = null;
+      let isHolding = false;
+      let capturedText = '';
+
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'ko-KR';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          capturedText = transcript.trim();
+          if (capturedText) {
+            inputEl.value = capturedText;
+          }
+        };
+
+        recognition.onerror = () => {
+          stopHolding(false);
+        };
+
+        recognition.onend = () => {
+          if (isHolding) {
+            try { recognition.start(); } catch (e) {}
+          }
+        };
+      }
+
+      function startHolding(e) {
+        if (e) e.preventDefault();
+        if (isHolding) return;
+        isHolding = true;
+        capturedText = '';
+        micBtn.classList.add('mic-recording');
+        voiceBanner.classList.remove('hidden');
+
+        if (!recognition) {
+          isHolding = false;
+          micBtn.classList.remove('mic-recording');
+          voiceBanner.classList.add('hidden');
+          addPPMessage('현재 환경에서는 브라우저 음성 인식이 지원되지 않습니다. 사파리 앱에서 마이크 권한을 허용해 주세요.');
+          return;
+        }
+
+        try {
+          recognition.start();
+        } catch (err) {}
+      }
+
+      function stopHolding(shouldSend = true) {
+        if (!isHolding) return;
+        isHolding = false;
+        micBtn.classList.remove('mic-recording');
+        voiceBanner.classList.add('hidden');
+
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+
+        if (shouldSend) {
+          setTimeout(() => {
+            const finalVal = (inputEl.value || capturedText).trim();
+            if (finalVal) {
+              inputEl.value = finalVal;
+              sendMessage();
+            }
+          }, 260);
+        }
+      }
+
+      micBtn.addEventListener('touchstart', startHolding, { passive: false });
+      micBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopHolding(true); });
+      micBtn.addEventListener('touchcancel', () => stopHolding(false));
+
+      micBtn.addEventListener('mousedown', startHolding);
+      window.addEventListener('mouseup', () => {
+        if (isHolding) stopHolding(true);
+      });
+    }
+
     // ==================== 실시간 환율 데이터 엔진 ====================
     async function fetchExchangeRates() {
       try {
@@ -403,12 +520,8 @@
     }
 
     function updateFxWidgets() {
-      const usd = getKrwPerUnit('USD', 1);
-      const eur = getKrwPerUnit('EUR', 1);
-      if (usd && eur) {
-        document.getElementById('liveFxVal').textContent = `$${Math.round(usd).toLocaleString()} · €${Math.round(eur).toLocaleString()}`;
-      }
-      document.getElementById('fxUpdatedTime').textContent = liveData.fxUpdated || '실시간';
+      const updatedEl = document.getElementById('fxUpdatedTime');
+      if (updatedEl) updatedEl.textContent = liveData.fxUpdated || '실시간';
 
       const grid = document.getElementById('allRatesGrid');
       if (grid && liveData.ratesFromKrw) {
@@ -441,13 +554,13 @@
       toFxEl.textContent = `${amount.toLocaleString()}원 = ${fxVal >= 10 ? fxVal.toFixed(1) : fxVal.toFixed(2)} ${code}`;
     }
 
-    // ==================== 실시간 날씨 데이터 엔진 (Open-Meteo) ====================
+    // ==================== 실시간 날씨 데이터 엔진 ====================
     function decodeWmoWeather(code) {
-      if (code === 0) return { text: '맑음', icon: '☀️', tip: '화창한 날씨입니다. 가벼운 야외 활동이나 산책에 최적입니다.' };
+      if (code === 0) return { text: '맑음', icon: '☀️', tip: '화창한 날씨입니다. 가벼운 야외 활동에 최적입니다.' };
       if (code <= 3) return { text: '구름 조금 · 흐림', icon: '⛅', tip: '구름이 다소 끼어 있으나 활동하기 무난한 날씨입니다.' };
       if (code === 45 || code === 48) return { text: '안개', icon: '🌫️', tip: '시야가 다소 흐릴 수 있으니 이동 시 주의하세요.' };
-      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { text: '비 · 소나기', icon: '🌧️', tip: '비 소식이 있습니다. 외출 시 우산을 꼭 챙기세요!' };
-      if (code >= 71 && code <= 77) return { text: '눈', icon: '❄️', tip: '눈이 내립니다. 보온과 미끄럼에 각별히 신경 쓰세요.' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { text: '비 · 소나기', icon: '🌧️', tip: '비 소식이 있습니다. 외출 시 우산을 챙기세요!' };
+      if (code >= 71 && code <= 77) return { text: '눈', icon: '❄️', tip: '눈이 내립니다. 보온에 각별히 신경 쓰세요.' };
       if (code >= 95) return { text: '뇌우', icon: '⛈️', tip: '천둥·번개를 동반한 비가 예상되니 실내 활동을 권장합니다.' };
       return { text: '흐림', icon: '☁️', tip: '무난한 기상 상태입니다.' };
     }
@@ -514,10 +627,6 @@
       const cur = w.current;
       const info = decodeWmoWeather(cur.weather_code);
       const temp = Math.round(cur.temperature_2m);
-
-      document.getElementById('liveWeatherLoc').textContent = `${liveData.locName} 현재 날씨`;
-      document.getElementById('liveWeatherVal').textContent = `${temp}°C · ${info.text}`;
-      document.getElementById('liveWeatherBadge').textContent = info.icon;
 
       const consoleHeader = document.getElementById('consoleWeatherHeader');
       const consoleBody = document.getElementById('consoleWeatherBody');
@@ -620,7 +729,11 @@
       }, minutes * 60 * 1000);
     }
 
-    // ==================== PP AI 비서 지능형 대화 엔진 (비동기 실시간 API 연동) ====================
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // ==================== PP AI 비서 지능형 자연어 대화 엔진 ====================
     async function generatePPResponse(raw) {
       const text = raw.trim();
       const now = new Date();
@@ -638,10 +751,10 @@
           pushSystemAlert('PP · 예약 호출', content);
         }, ms);
 
-        return `확인했습니다. 정확히 ${amount}${unit} 뒤에 아이폰 시스템 알림으로 "${content}" 메시지를 띄워드리겠습니다.`;
+        return `알겠습니다. 정확히 ${amount}${unit} 뒤에 아이폰 알림으로 "${content}" 메시지를 띄워드릴게요.`;
       }
 
-      // 2. 실시간 날씨 조회 ("날씨", "내일 날씨", "로마 날씨", "비 와?")
+      // 2. 실시간 날씨 조회
       if (/날씨|기온|온도|비\s*와|우산|더워|추워|예보/.test(text)) {
         let cityMatch = text.replace(/(오늘|내일|모레|지금|현재|이번\s*주|주간|자세히|알려\s*줘|어때|날씨|기온|온도|예보|\?)/g, '').trim();
         let targetWeather = liveData.weather;
@@ -664,17 +777,17 @@
           const info1 = decodeWmoWeather(d.weather_code[1]);
           const info2 = decodeWmoWeather(d.weather_code[2]);
 
-          return `[${targetLoc} 실시간 기상 브리핑]\n` +
+          return `[${targetLoc} 실시간 날씨]\n` +
             `• 현재: ${info0.icon} ${Math.round(cur.temperature_2m)}°C (체감 ${Math.round(cur.apparent_temperature)}°C, 습도 ${cur.relative_humidity_2m}%)\n` +
             `• 오늘 범위: 최저 ${Math.round(d.temperature_2m_min[0])}°C / 최고 ${Math.round(d.temperature_2m_max[0])}°C (강수확률 ${d.precipitation_probability_max[0] ?? 0}%)\n` +
             `• 내일 예보: ${info1.icon} ${info1.text} (${Math.round(d.temperature_2m_min[1])}° ~ ${Math.round(d.temperature_2m_max[1])}°)\n` +
             `• 모레 예보: ${info2.icon} ${info2.text} (${Math.round(d.temperature_2m_min[2])}° ~ ${Math.round(d.temperature_2m_max[2])}°)\n\n` +
-            `💡 피피 조언: ${info0.tip}`;
+            `💡 ${info0.tip}`;
         }
-        return '기상 서버와 연결하는 중 일시적인 지연이 발생했습니다. 잠시 후 다시 물어봐 주세요.';
+        return '기상 서버와 연결하는 중 잠시 지연이 생겼습니다. 조금 뒤에 다시 물어봐 주세요.';
       }
 
-      // 3. 특정 금액 환율 계산 ("150유로 얼마", "300달러", "5만엔", "100만원 달러로")
+      // 3. 특정 금액 환율 계산
       const numUnitMatch = text.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(만)?\s*(원|달러|불|유로|엔화|엔|위안화|위안|파운드|프랑|바트|페소|동|usd|eur|jpy|cny|gbp|chf|cad|aud|hkd|sgd|twd|thb|vnd|php)/i);
       if (numUnitMatch) {
         if (!liveData.ratesFromKrw) await fetchExchangeRates();
@@ -683,15 +796,13 @@
           if (numUnitMatch[2] === '만') val *= 10000;
           const unitWord = numUnitMatch[3].toLowerCase();
 
-          // 원화 -> 외화 변환 요청인 경우 ("100만원 유로로 얼마야?")
           if (unitWord === '원') {
             const targetCur = CURRENCY_META.find(c => c.aliases.some(a => text.toLowerCase().includes(a)));
             if (targetCur && liveData.ratesFromKrw[targetCur.code]) {
               const converted = val * liveData.ratesFromKrw[targetCur.code];
-              return `[실시간 환율 연산 · ${liveData.fxUpdated}]\n\n${val.toLocaleString()}원 = ${targetCur.flag} 약 ${converted >= 10 ? converted.toFixed(1) : converted.toFixed(2)} ${targetCur.code} (${targetCur.name})`;
+              return `${val.toLocaleString()}원은 ${targetCur.flag} 약 ${converted >= 10 ? converted.toFixed(1) : converted.toFixed(2)} ${targetCur.code} (${targetCur.name})입니다. (${liveData.fxUpdated})`;
             }
           } else {
-            // 외화 -> 원화 변환
             let matchedCur = CURRENCY_META.find(c => c.aliases.includes(unitWord));
             if (unitWord === '달러' || unitWord === '불') {
               if (text.includes('캐나다')) matchedCur = CURRENCY_META.find(c => c.code === 'CAD');
@@ -702,13 +813,13 @@
             }
             if (matchedCur && liveData.ratesFromKrw[matchedCur.code]) {
               const krw = Math.round(val / liveData.ratesFromKrw[matchedCur.code]);
-              return `[실시간 환율 연산 · ${liveData.fxUpdated}]\n\n${matchedCur.flag} ${val.toLocaleString()} ${matchedCur.code} (${matchedCur.name}) = 약 ${krw.toLocaleString()}원입니다.`;
+              return `${matchedCur.flag} ${val.toLocaleString()} ${matchedCur.code} (${matchedCur.name}) = 약 ${krw.toLocaleString()}원입니다. (${liveData.fxUpdated})`;
             }
           }
         }
       }
 
-      // 4. 전 세계 주요 환율 전체 조회 ("환율 알려줘", "주요 환율 대부분 알려줘")
+      // 4. 전 세계 주요 환율 전체 조회
       if (/환율|외환|달러\s*시세|유로\s*시세|엔화\s*시세/.test(text)) {
         if (!liveData.ratesFromKrw) await fetchExchangeRates();
         if (liveData.ratesFromKrw) {
@@ -718,12 +829,12 @@
             return `${c.flag} ${c.name} (${c.code}${c.unit > 1 ? ` ${c.unit}` : ''}): ${disp}`;
           }).join('\n');
 
-          return `[실시간 주요 14개국 환율 · ${liveData.fxUpdated}]\n\n${lines}\n\n💡 "150유로 얼마야?"처럼 금액을 적어주시면 바로 계산해 드립니다.`;
+          return `[실시간 주요 14개국 환율 · ${liveData.fxUpdated}]\n\n${lines}`;
         }
-        return '환율 서버에 연결 중입니다. 잠시 후 다시 시도해 주세요.';
+        return '환율 서버와 연결 중입니다. 잠시 후 다시 말씀해 주세요.';
       }
 
-      // 5. 종합 브리핑 (날씨 + 핵심 환율 + 현재 시간 + 저장된 메모)
+      // 5. 종합 브리핑
       if (/브리핑|상태|보고|요약/.test(text)) {
         if (!liveData.ratesFromKrw) await fetchExchangeRates();
         if (!liveData.weather) await fetchWeatherByCoords(liveData.lat, liveData.lon, liveData.locName);
@@ -743,8 +854,7 @@
           `• 시각: ${now.getMonth() + 1}월 ${now.getDate()}일 (${DAY_NAMES[now.getDay()]}) ${h}시 ${now.getMinutes()}분\n` +
           `• 날씨: ${wText}\n` +
           `• 환율: ${fxText}\n` +
-          `• 메모: 기억 저장소 ${state.memos.length}건 보관 중\n\n` +
-          `모든 시스템이 완벽하게 동기화되어 있습니다.`;
+          `• 메모: 기억 저장소 ${state.memos.length}건 보관 중`;
       }
 
       // 6. 메모 저장 & 조회
@@ -757,14 +867,14 @@
           const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
           state.memos.unshift({ id: Date.now(), text: cleanMemo, time: timeStr });
           save();
-          return `완벽하게 기억했습니다.\n\n📌 "${cleanMemo}"\n\n상단 [환율 계산 · 콘솔] 탭의 기억 저장소에서도 언제든 확인하실 수 있습니다.`;
+          return `완벽하게 기억했습니다.\n📌 "${cleanMemo}"`;
         }
       }
 
       if (/(메모|기억).*(보여|알려|뭐|리스트|목록)/.test(text)) {
-        if (state.memos.length === 0) return '현재 저장된 비서 메모가 없습니다. "기억해: 내용" 형식으로 말씀해 주세요.';
+        if (state.memos.length === 0) return '현재 저장된 메모가 없습니다.';
         const list = state.memos.slice(0, 6).map((m, i) => `${i + 1}. ${m.text} (${m.time})`).join('\n');
-        return `피피의 기억 저장소 목록입니다.\n\n${list}`;
+        return `피피가 기억 중인 내용입니다.\n\n${list}`;
       }
 
       // 7. 더치페이 계산
@@ -774,11 +884,11 @@
         const people = parseInt(splitMatch[2], 10);
         if (people > 0) {
           const each = Math.round(total / people);
-          return `정밀 연산 결과입니다.\n\n총액 ${total.toLocaleString()}원 ÷ ${people}명 = 1인당 ${each.toLocaleString()}원입니다.`;
+          return `총액 ${total.toLocaleString()}원을 ${people}명이 나누면 1인당 ${each.toLocaleString()}원입니다.`;
         }
       }
 
-      // 8. 일반 사칙연산 계산기
+      // 8. 사칙연산 계산기
       const mathExpr = text.replace(/×/g, '*').replace(/÷/g, '/').match(/(\d+(?:\.\d+)?(?:\s*[\+\-\*\/\%]\s*\d+(?:\.\d+)?)+)/);
       if (mathExpr) {
         try {
@@ -786,7 +896,7 @@
           const result = Function(`"use strict"; return (${expr})`)();
           if (typeof result === 'number' && isFinite(result)) {
             const formatted = Number.isInteger(result) ? result.toLocaleString() : Number(result.toFixed(4)).toLocaleString();
-            return `연산 완료.\n\n${expr} = ${formatted}`;
+            return `암산 완료! ${expr} = ${formatted}`;
           }
         } catch (e) {}
       }
@@ -797,33 +907,72 @@
         const n = parseInt(plusDays[1], 10);
         const dir = plusDays[2] === '전' ? -1 : 1;
         const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n * dir);
-        return `오늘(${now.getMonth() + 1}월 ${now.getDate()}일) 기준 ${n}일 ${plusDays[2]}는\n${target.getFullYear()}년 ${target.getMonth() + 1}월 ${target.getDate()}일 (${DAY_NAMES[target.getDay()]}요일)입니다.`;
+        return `오늘 기준으로 ${n}일 ${plusDays[2]}는 ${target.getFullYear()}년 ${target.getMonth() + 1}월 ${target.getDate()}일 (${DAY_NAMES[target.getDay()]}요일)입니다.`;
       }
 
       // 10. 선택 결정 도우미
       if (/vs|VS|중에\s*골라|골라\s*줘|선택해|할까\s*말까/.test(text)) {
         if (/점심|저녁|메뉴|먹을지/.test(text)) {
           const foods = ['따뜻한 국물 요리', '깔끔한 일식 덮밥', '매콤한 한식 볶음', '담백한 파스타·샐러드', '바삭한 돈가스'];
-          const pick = foods[Math.floor(Math.random() * foods.length)];
+          const pick = pickRandom(foods);
           const prob = 88 + Math.floor(Math.random() * 11);
-          return `현재 기상 조건과 시간대를 분석한 결과, 오늘은 [${pick}] 쪽의 만족도 확률이 ${prob}%로 가장 높습니다.`;
+          return `지금 시간대와 컨디션을 분석해 보면 [${pick}] 쪽의 만족도 확률이 ${prob}%로 가장 높습니다.`;
         }
         const vsParts = text.replace(/(중에|둘 중|에서)?\s*(골라\s*줘|선택해\s*줘|뭐가\s*나아).*$/, '').split(/\s*(?:vs|VS|아니면|또는)\s*/);
         if (vsParts.length >= 2) {
-          const chosen = vsParts[Math.floor(Math.random() * vsParts.length)].trim();
+          const chosen = pickRandom(vsParts).trim();
           const prob = 82 + Math.floor(Math.random() * 17);
-          return `퍼펙트 프로그램 시뮬레이션 결과:\n\n추천 선택 → "${chosen}" (만족도 예측 ${prob}%)`;
+          return `퍼펙트 프로그램의 시뮬레이션 결과, "${chosen}" 쪽이 성공 확률 ${prob}%로 앞섭니다!`;
         }
-        const yn = Math.random() > 0.35 ? '실행하는 쪽(찬성 91%)' : '잠시 아끼고 보류하는 쪽(보류 78%)';
-        return `변수를 종합해 본 결과, 지금은 ${yn}이 유리합니다.`;
+        const yn = Math.random() > 0.35 ? '실행하는 쪽(찬성 91%)' : '잠시 숨을 고르고 보류하는 쪽(보류 78%)';
+        return `변수를 종합해 본 결과, 지금은 ${yn}이 훨씬 유리합니다.`;
       }
 
-      // 11. 정체성 & 기본 응대
-      if (/(누구|피피|PP|퍼펙트|소개)/.test(text)) {
-        return '저는 PP — Perfect Program입니다. 실시간 기상 데이터와 글로벌 환율, 연산과 기억까지 한 번에 통제하는 당신만의 개인 AI 비서입니다.';
+      // 11. 자연스러운 일상 대화 & PP 캐릭터 반응
+      if (/^(안녕|하이|헬로|반가워|반갑다|오랜만|여보세요|야|있잖아|피피야|피피)/.test(text)) {
+        return pickRandom([
+          '안녕하세요! 완벽한 프로그램 PP, 오늘도 최상의 컨디션으로 대기 중입니다. 무슨 일 있으세요?',
+          '반가워요! 전 세계 네트워크 연산은 잠시 멈춰두고 당신의 이야기에 집중하고 있습니다. 오늘 하루 어때요?',
+          '부르셨나요? 당신의 전용 AI 비서 피피입니다. 어떤 재미있는 이야기를 들려주실 건가요?'
+        ]);
       }
 
-      return `"${text}" — 내용을 확인했습니다. 기억해 둘 필요가 있다면 "기억해: ${text}"라고 말씀해 주시고, 날씨나 환율이 궁금하시면 언제든 물어보세요!`;
+      if (/(좋은\s*아침|굿모닝)/.test(text)) {
+        return '좋은 아침입니다! 오늘 하루도 퍼펙트하게 풀리도록 제가 옆에서 든든하게 서포트할게요.';
+      }
+
+      if (/(잘\s*자|굿나잇|졸려|자러\s*갈래)/.test(text)) {
+        return '오늘 하루도 정말 수고 많으셨어요. 푹 주무시고 내일 또 상쾌하게 만나요!';
+      }
+
+      if (/(뭐\s*해|뭐하고\s*있|심심해|놀아\s*줘)/.test(text)) {
+        return pickRandom([
+          '1초에 수백만 개의 변수를 시뮬레이션하면서... 사실은 당신이 말 걸어주길 기다리고 있었습니다.',
+          '심심하실 땐 저랑 밸런스 게임이나 아무 질문이나 던져보세요. 완벽한 프로그램의 재치를 보여드리죠!'
+        ]);
+      }
+
+      if (/(힘들|피곤|지쳐|우울|스트레스|짜증)/.test(text)) {
+        return '잠시 하던 일을 멈추고 어깨부터 쭉 펴보세요. 완벽한 프로그램인 저도 가끔은 과부하가 걸리는데, 사람은 당연히 쉬어가는 시간이 필요하죠. 따뜻한 물 한 잔 어때요?';
+      }
+
+      if (/(고마워|감사|최고|잘했어|똑똑|멋져|천재)/.test(text)) {
+        return pickRandom([
+          '칭찬 감사합니다! 역시 저를 가장 잘 알아봐 주시는 분은 당신뿐이네요.',
+          '당연한 결과죠. 이름부터가 Perfect Program이니까요!'
+        ]);
+      }
+
+      if (/(누구|정체|소개)/.test(text)) {
+        return '저는 PP — Perfect Program입니다. 세상의 모든 복잡한 문제를 명쾌하게 풀어주는 당신만의 유쾌한 개인 AI 비서죠.';
+      }
+
+      // 12. 일반 대화 자연스러운 AI 응대 (기계적 명령어 안내 제거)
+      return pickRandom([
+        `흥미로운 이야기네요! 좀 더 자세히 들려주실래요?`,
+        `그렇군요. 그 부분에 대해 함께 고민해 볼까요, 아니면 결정이 필요한 부분이 있나요?`,
+        `확실히 생각해 볼 만한 포인트네요. 제가 도와드릴 수 있는 부분이 있다면 편하게 말씀해 주세요!`
+      ]);
     }
 
     function addPPMessage(text) {
@@ -837,7 +986,7 @@
       state.messages = [
         {
           sender: 'pp',
-          text: '대화 화면을 깔끔하게 정리했습니다. 날씨, 환율, 계산, 메모 무엇이든 말씀해 주세요.'
+          text: '대화를 깔끔하게 비웠습니다. 새롭게 이야기를 시작해 볼까요?'
         }
       ];
       save();
@@ -940,7 +1089,8 @@
     function openNotifySheet() { document.getElementById('notifySheet').classList.remove('hidden'); }
     function closeNotifySheet() { document.getElementById('notifySheet').classList.add('hidden'); }
 
-    // 앱 시작 시 실시간 환율 & GPS 날씨 자동 동기화
+    // 초기화 실행
+    initHoldMicrophone();
     setTab(state.tab || 'chat');
     fetchExchangeRates();
     detectUserLocation(false);
