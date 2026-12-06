@@ -115,7 +115,7 @@
       </div>
     </header>
 
-    <!-- 3단 모드 전환 스위치: AI 비서 대화 | 환율 계산 · 콘솔 | PP 라이브 -->
+    <!-- 3단 모드 전환 스위치: AI 비서 대화 | 환율 · 콘솔 | PP 라이브 -->
     <div class="bg-[#E5E5EA]/90 p-1 rounded-2xl grid grid-cols-3 text-[12.5px] font-medium shrink-0">
       <button type="button" id="tab-chat" onclick="setTab('chat')" class="py-1.5 rounded-xl bg-white text-[#1C1C1E] font-semibold shadow-2xs transition">
         AI 비서 대화
@@ -129,13 +129,11 @@
       </button>
     </div>
 
-    <!-- ==================== [탭 1: 피피 AI 비서 대화 모드 (마이크 제거 완료)] ==================== -->
+    <!-- ==================== [탭 1: 피피 AI 비서 대화 모드] ==================== -->
     <section id="panel-chat" class="flex-1 flex flex-col gap-2.5 min-h-0">
 
-      <!-- 대화 피드 -->
       <div id="chatStream" class="flex-1 ios-card p-4 overflow-y-auto flex flex-col gap-3.5 no-scrollbar"></div>
 
-      <!-- 원터치 비서 명령 칩 -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5">
         <button type="button" onclick="quickAsk('오늘 날씨 알려줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           오늘 날씨
@@ -154,7 +152,6 @@
         </button>
       </div>
 
-      <!-- 하단 입력창 + 전송 버튼 -->
       <div class="ios-card p-2 flex items-center gap-2 shrink-0">
         <input
           id="userInput"
@@ -268,24 +265,29 @@
 
     </section>
 
-    <!-- ==================== [탭 3: PP 라이브 (제미나이 라이브 스타일 실시간 음성·자막 세션)] ==================== -->
+    <!-- ==================== [탭 3: PP 라이브 (경쾌한 실시간 음성·자막 세션)] ==================== -->
     <section id="panel-live" class="hidden flex-1 flex-col justify-between gap-3 min-h-0">
 
       <div class="flex-1 ios-card p-5 flex flex-col items-center justify-between relative overflow-hidden">
-        <!-- 상단 라이브 상태 배지 & 음성 음소거 토글 -->
-        <div class="w-full flex items-center justify-between">
-          <span id="liveBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366]">
+        <!-- 상단 라이브 상태 배지 & 목소리 테스트 / 음소거 토글 -->
+        <div class="w-full flex items-center justify-between gap-1.5">
+          <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366]">
             <span id="liveBadgeDot" class="w-2 h-2 rounded-full bg-[#8E8E93]"></span>
-            <span id="liveBadgeText">PP LIVE 대기 중</span>
+            <span id="liveBadgeText">PP LIVE 대기</span>
           </span>
 
-          <button type="button" id="voiceMuteBtn" onclick="toggleVoiceMute()" class="px-3 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#1C1C1E] active:scale-95 transition">
-            🔊 음성 답변 켜짐
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="testCheerfulVoice()" class="px-2.5 py-1 rounded-full bg-[#007AFF]/10 text-[11px] font-semibold text-[#007AFF] active:scale-95 transition">
+              🔊 목소리 테스트
+            </button>
+            <button type="button" id="voiceMuteBtn" onclick="toggleVoiceMute()" class="px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#1C1C1E] active:scale-95 transition">
+              음성 켜짐
+            </button>
+          </div>
         </div>
 
         <!-- 중앙 라이브 오브 & 실시간 음파 비주얼라이저 -->
-        <div class="flex flex-col items-center justify-center my-auto py-3">
+        <div class="flex flex-col items-center justify-center my-auto py-2">
           <button type="button" id="liveOrb" onclick="handleOrbTap()" class="w-32 h-32 rounded-full orb-idle flex flex-col items-center justify-center text-white transition-all duration-300 cursor-pointer relative">
             <svg viewBox="0 0 64 64" class="w-12 h-12">
               <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
@@ -296,7 +298,7 @@
           </button>
 
           <!-- 음파 막대 -->
-          <div id="liveWaveBars" class="h-7 flex items-center justify-center gap-1.5 mt-4">
+          <div id="liveWaveBars" class="h-7 flex items-center justify-center gap-1.5 mt-3.5">
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
@@ -304,13 +306,13 @@
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
           </div>
 
-          <p id="liveStateHint" class="text-[12px] font-medium text-[#8E8E93] mt-1">중앙 오브를 누르거나 아래 주제를 탭해 라이브를 시작하세요</p>
+          <p id="liveStateHint" class="text-[12px] font-medium text-[#8E8E93] mt-1 text-center">오브를 누르거나 아래 주제를 탭하면 경쾌한 목소리로 답합니다</p>
         </div>
 
         <!-- 실시간 자막 영역 -->
         <div class="w-full bg-[#F2F2F7] rounded-2xl p-3.5 text-center max-h-36 overflow-y-auto no-scrollbar">
           <p id="liveUserCaption" class="text-[11px] font-medium text-[#8E8E93] mb-1 hidden"></p>
-          <p id="liveAiCaption" class="text-[14px] font-medium text-[#1C1C1E] leading-relaxed whitespace-pre-line">안녕하세요! PP 라이브 모드입니다. 무엇이든 물어보시면 목소리와 자막으로 바로 답해드릴게요.</p>
+          <p id="liveAiCaption" class="text-[14px] font-medium text-[#1C1C1E] leading-relaxed whitespace-pre-line">안녕하세요! PP 라이브 모드입니다. 무엇이든 물어보시면 경쾌한 목소리와 자막으로 바로 답해드릴게요!</p>
         </div>
 
         <!-- 하단 컨트롤 버튼 (라이브 시작/종료 & 말 끊기) -->
@@ -390,7 +392,7 @@
     }
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const STORAGE_KEY = 'pp_perfect_program_v6';
+    const STORAGE_KEY = 'pp_perfect_program_v7';
 
     const CURRENCY_META = [
       { code: 'USD', flag: '🇺🇸', name: '미국 달러', unit: 1, aliases: ['달러', '불', '미국', 'usd'] },
@@ -673,10 +675,37 @@
       }
     }
 
-    // ==================== PP 라이브 (Gemini Live 스타일) 엔진 ====================
+    // ==================== PP 라이브 (iOS 잠금 해제 + 경쾌한 음성 엔진) ====================
     let liveActive = false;
     let voiceMuted = false;
+    let speechUnlocked = false;
     let liveRecognition = null;
+    let speechQueueTimer = null;
+
+    function unlockIOSSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.getVoices();
+        if (!speechUnlocked) {
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.lang = 'ko-KR';
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+          speechUnlocked = true;
+        }
+      } catch (e) {}
+    }
+
+    function getCheerfulKoreanVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('ko'));
+      if (koVoices.length === 0) return null;
+      return (
+        koVoices.find(v => /yuna|유나|sunhi|heami|sora|google/i.test(v.name)) ||
+        koVoices[0]
+      );
+    }
 
     function setLiveVisualState(mode, hintText) {
       const orb = document.getElementById('liveOrb');
@@ -692,18 +721,18 @@
         orb.classList.add('orb-listening');
         wave.classList.add('wave-active');
         wave.querySelectorAll('span').forEach(s => s.style.backgroundColor = '#007AFF');
-        badgeText.textContent = '듣고 있습니다';
+        badgeText.textContent = '듣고 있음';
         badgeDot.className = 'w-2 h-2 rounded-full bg-[#007AFF] animate-ping';
       } else if (mode === 'speaking') {
         orb.classList.add('orb-speaking');
         wave.classList.add('wave-active');
         wave.querySelectorAll('span').forEach(s => s.style.backgroundColor = '#34C759');
-        badgeText.textContent = 'PP 응답 중';
+        badgeText.textContent = 'PP 말하는 중';
         badgeDot.className = 'w-2 h-2 rounded-full bg-[#34C759]';
       } else {
         orb.classList.add('orb-idle');
         wave.querySelectorAll('span').forEach(s => s.style.backgroundColor = 'rgba(28,28,30,0.28)');
-        badgeText.textContent = liveActive ? 'PP LIVE 연결됨' : 'PP LIVE 대기 중';
+        badgeText.textContent = liveActive ? 'LIVE 연결됨' : 'PP LIVE 대기';
         badgeDot.className = liveActive ? 'w-2 h-2 rounded-full bg-[#34C759]' : 'w-2 h-2 rounded-full bg-[#8E8E93]';
       }
 
@@ -711,19 +740,22 @@
     }
 
     function toggleVoiceMute() {
+      unlockIOSSpeech();
       voiceMuted = !voiceMuted;
       const btn = document.getElementById('voiceMuteBtn');
       if (voiceMuted) {
-        btn.textContent = '🔇 음성 음소거';
+        btn.textContent = '음성 꺼짐';
+        clearTimeout(speechQueueTimer);
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       } else {
-        btn.textContent = '🔊 음성 답변 켜짐';
+        btn.textContent = '음성 켜짐';
       }
     }
 
     function interruptLiveSpeech() {
+      clearTimeout(speechQueueTimer);
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
       if (liveActive) {
         startLiveListeningCycle();
@@ -732,49 +764,100 @@
       }
     }
 
+    function testCheerfulVoice() {
+      unlockIOSSpeech();
+      if (voiceMuted) {
+        voiceMuted = false;
+        document.getElementById('voiceMuteBtn').textContent = '음성 켜짐';
+      }
+      const sample = '안녕하세요! 완벽한 프로그램 피피입니다. 오늘도 기분 좋은 하루 보내세요!';
+      document.getElementById('liveAiCaption').textContent = sample;
+      speakLiveKorean(sample);
+    }
+
     function speakLiveKorean(text, onDone) {
+      clearTimeout(speechQueueTimer);
       const cleanForSpeech = text
         .replace(/[\[\]•💡📌☀️⛅🌫️🌧️❄️⛈️🇺🇸🇪🇺🇯🇵🇨🇳🇬🇧🇨🇭🇨🇦🇦🇺🇭🇰🇸🇬🇹🇼🇹🇭🇻🇳🇵🇭]/g, '')
         .replace(/\n+/g, '. ')
+        .replace(/\s+/g, ' ')
         .trim();
 
       if (voiceMuted || !('speechSynthesis' in window)) {
         setLiveVisualState('speaking', '자막으로 응답했습니다.');
-        setTimeout(() => {
-          setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '중앙 오브를 눌러 대화를 이어가세요.');
+        speechQueueTimer = setTimeout(() => {
+          setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '오브를 눌러 대화를 이어가세요.');
           if (onDone) onDone();
         }, 1400);
         return;
       }
 
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(cleanForSpeech);
-        utter.lang = 'ko-KR';
-        utter.rate = 1.03;
-        utter.pitch = 1.02;
+      const startSpeakingChunks = () => {
+        try {
+          // 문장 단위로 쪼개어 iOS Safari 장문 묵음 버그 방지
+          const chunks = cleanForSpeech
+            .split(/(?<=[.!?])\s+/)
+            .map(s => s.trim())
+            .filter(Boolean);
 
-        const voices = window.speechSynthesis.getVoices();
-        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ko'));
-        if (koVoice) utter.voice = koVoice;
+          if (chunks.length === 0) {
+            if (onDone) onDone();
+            return;
+          }
 
-        utter.onstart = () => {
-          setLiveVisualState('speaking', 'PP가 목소리로 답변 중... (누르면 말 끊기)');
-        };
-        utter.onend = () => {
-          setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '중앙 오브를 눌러 대화를 이어가세요.');
-          if (onDone) onDone();
-        };
-        utter.onerror = () => {
+          const cheerfulVoice = getCheerfulKoreanVoice();
+          let index = 0;
+
+          const speakNext = () => {
+            if (voiceMuted || index >= chunks.length) {
+              setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '오브를 눌러 대화를 이어가세요.');
+              if (onDone) onDone();
+              return;
+            }
+
+            const utter = new SpeechSynthesisUtterance(chunks[index]);
+            utter.lang = 'ko-KR';
+            utter.pitch = 1.18; // 밝고 경쾌한 톤
+            utter.rate = 1.13;  // 활기차고 경쾌한 속도
+            utter.volume = 1.0;
+            if (cheerfulVoice) utter.voice = cheerfulVoice;
+
+            let finished = false;
+            const handleFinish = () => {
+              if (finished) return;
+              finished = true;
+              clearTimeout(speechQueueTimer);
+              index++;
+              speakNext();
+            };
+
+            utter.onstart = () => {
+              setLiveVisualState('speaking', '경쾌한 목소리로 답변 중... (누르면 말 끊기)');
+            };
+            utter.onend = handleFinish;
+            utter.onerror = handleFinish;
+
+            // iOS에서 onend가 누락될 경우를 대비한 안전 타이머
+            const fallbackMs = Math.max(2200, chunks[index].length * 190);
+            speechQueueTimer = setTimeout(handleFinish, fallbackMs);
+
+            window.speechSynthesis.speak(utter);
+          };
+
+          setLiveVisualState('speaking', '경쾌한 목소리로 답변 중...');
+          speakNext();
+        } catch (e) {
           setLiveVisualState('idle', '자막으로 답변을 확인해 주세요.');
           if (onDone) onDone();
-        };
+        }
+      };
 
-        setLiveVisualState('speaking', 'PP가 목소리로 답변 중...');
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        setLiveVisualState('idle', '자막으로 답변을 확인해 주세요.');
-        if (onDone) onDone();
+      // 이미 재생 중일 때만 cancel 후 60ms 대기 (iOS Safari 즉시 cancel+speak 버그 우회)
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        speechQueueTimer = setTimeout(startSpeakingChunks, 60);
+      } else {
+        startSpeakingChunks();
       }
     }
 
@@ -836,13 +919,14 @@
     }
 
     function toggleLiveSession() {
+      unlockIOSSpeech();
       if (liveActive) {
         stopLiveSession();
-        speakLiveKorean('라이브 세션을 종료합니다. 언제든 다시 불러주세요.');
+        speakLiveKorean('라이브 세션을 종료합니다. 언제든 다시 불러주세요!');
       } else {
         liveActive = true;
         document.getElementById('liveSessionBtn').textContent = '라이브 종료';
-        const intro = '네, 피피 라이브가 연결되었습니다. 무엇이든 편하게 말씀해 주세요!';
+        const intro = '네, 피피 라이브가 연결되었습니다! 무엇이든 편하게 말씀해 주세요!';
         document.getElementById('liveAiCaption').textContent = intro;
         speakLiveKorean(intro, () => {
           if (liveActive) startLiveListeningCycle();
@@ -852,18 +936,20 @@
 
     function stopLiveSession() {
       liveActive = false;
+      clearTimeout(speechQueueTimer);
       const btn = document.getElementById('liveSessionBtn');
       if (btn) btn.textContent = '라이브 세션 시작';
       if (liveRecognition) {
         try { liveRecognition.abort(); } catch (e) {}
       }
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      setLiveVisualState('idle', '중앙 오브를 누르거나 아래 주제를 탭해 라이브를 시작하세요');
+      setLiveVisualState('idle', '오브를 누르거나 아래 주제를 탭하면 경쾌한 목소리로 답합니다');
     }
 
     function handleOrbTap() {
+      unlockIOSSpeech();
       if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
         interruptLiveSpeech();
         return;
@@ -876,6 +962,7 @@
     }
 
     async function processLiveTurn(userText, continueLoop = false) {
+      unlockIOSSpeech();
       const uCap = document.getElementById('liveUserCaption');
       const aiCap = document.getElementById('liveAiCaption');
       uCap.textContent = `나: "${userText}"`;
@@ -894,10 +981,12 @@
     }
 
     function triggerLivePrompt(promptText) {
+      unlockIOSSpeech();
       processLiveTurn(promptText, false);
     }
 
     function submitLiveText() {
+      unlockIOSSpeech();
       const input = document.getElementById('liveTextInput');
       const val = input.value.trim();
       if (!val) return;
@@ -1279,6 +1368,9 @@
     // 음성 목록 사전 로드 & 초기화
     if ('speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
     }
     setTab(state.tab || 'chat');
     fetchExchangeRates();
