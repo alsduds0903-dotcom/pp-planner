@@ -265,11 +265,11 @@
 
     </section>
 
-    <!-- ==================== [탭 3: PP 라이브 (경쾌한 실시간 음성·자막 세션)] ==================== -->
+    <!-- ==================== [탭 3: PP 라이브 (실시간 음성·자막 세션)] ==================== -->
     <section id="panel-live" class="hidden flex-1 flex-col justify-between gap-3 min-h-0">
 
       <div class="flex-1 ios-card p-5 flex flex-col items-center justify-between relative overflow-hidden">
-        <!-- 상단 라이브 상태 배지 & 목소리 테스트 / 음소거 토글 -->
+        <!-- 상단 라이브 상태 배지 & 목소리 설정 / 음소거 -->
         <div class="w-full flex items-center justify-between gap-1.5">
           <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366]">
             <span id="liveBadgeDot" class="w-2 h-2 rounded-full bg-[#8E8E93]"></span>
@@ -277,8 +277,8 @@
           </span>
 
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="testCheerfulVoice()" class="px-2.5 py-1 rounded-full bg-[#007AFF]/10 text-[11px] font-semibold text-[#007AFF] active:scale-95 transition">
-              🔊 목소리 테스트
+            <button type="button" onclick="openVoiceSettings()" class="px-2.5 py-1 rounded-full bg-[#007AFF]/10 text-[11px] font-semibold text-[#007AFF] active:scale-95 transition">
+              🎙️ 목소리 설정
             </button>
             <button type="button" id="voiceMuteBtn" onclick="toggleVoiceMute()" class="px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#1C1C1E] active:scale-95 transition">
               음성 켜짐
@@ -306,16 +306,16 @@
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
           </div>
 
-          <p id="liveStateHint" class="text-[12px] font-medium text-[#8E8E93] mt-1 text-center">오브를 누르거나 아래 주제를 탭하면 경쾌한 목소리로 답합니다</p>
+          <p id="liveStateHint" class="text-[12px] font-medium text-[#8E8E93] mt-1 text-center">오브를 누르거나 아래 주제를 탭해 대화를 시작하세요</p>
         </div>
 
         <!-- 실시간 자막 영역 -->
         <div class="w-full bg-[#F2F2F7] rounded-2xl p-3.5 text-center max-h-36 overflow-y-auto no-scrollbar">
           <p id="liveUserCaption" class="text-[11px] font-medium text-[#8E8E93] mb-1 hidden"></p>
-          <p id="liveAiCaption" class="text-[14px] font-medium text-[#1C1C1E] leading-relaxed whitespace-pre-line">안녕하세요! PP 라이브 모드입니다. 무엇이든 물어보시면 경쾌한 목소리와 자막으로 바로 답해드릴게요!</p>
+          <p id="liveAiCaption" class="text-[14px] font-medium text-[#1C1C1E] leading-relaxed whitespace-pre-line">안녕하세요! PP 라이브 모드입니다. 무엇이든 물어보시면 목소리와 자막으로 바로 답해드릴게요.</p>
         </div>
 
-        <!-- 하단 컨트롤 버튼 (라이브 시작/종료 & 말 끊기) -->
+        <!-- 하단 컨트롤 버튼 -->
         <div class="w-full grid grid-cols-2 gap-2 pt-3">
           <button type="button" id="liveSessionBtn" onclick="toggleLiveSession()" class="py-2.5 rounded-xl bg-[#1C1C1E] text-white text-[13px] font-semibold active:scale-95 transition">
             라이브 세션 시작
@@ -342,7 +342,7 @@
         </button>
       </div>
 
-      <!-- 라이브 즉시 대화 입력 바 (키보드 받아쓰기·텍스트 겸용) -->
+      <!-- 라이브 즉시 대화 입력 바 -->
       <div class="ios-card p-2 flex items-center gap-2 shrink-0">
         <input
           id="liveTextInput"
@@ -358,6 +358,81 @@
 
     </section>
 
+  </div>
+
+  <!-- 목소리 설정 모달 -->
+  <div id="voiceSheet" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeVoiceSettings()">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl flex flex-col gap-4 max-h-[85dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#007AFF]">PP LIVE AUDIO</span>
+          <h2 class="text-[19px] font-bold text-[#1C1C1E]">목소리 및 톤 설정</h2>
+        </div>
+        <button type="button" onclick="closeVoiceSettings()" class="w-7 h-7 rounded-full bg-[#F2F2F7] text-[#8E8E93] text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- 톤 프리셋 -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[12px] font-semibold text-[#636366]">1. 기본 음성 톤 선택</label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="preset-natural" onclick="selectVoicePreset('natural')" class="py-2.5 px-2 rounded-xl bg-[#1C1C1E] text-white text-[12px] font-semibold transition">
+            자연스러운 톤
+          </button>
+          <button type="button" id="preset-bright" onclick="selectVoicePreset('bright')" class="py-2.5 px-2 rounded-xl bg-[#F2F2F7] text-[#1C1C1E] text-[12px] font-semibold transition">
+            약간 밝은 톤
+          </button>
+          <button type="button" id="preset-calm" onclick="selectVoicePreset('calm')" class="py-2.5 px-2 rounded-xl bg-[#F2F2F7] text-[#1C1C1E] text-[12px] font-semibold transition">
+            차분한 저음 톤
+          </button>
+        </div>
+      </div>
+
+      <!-- 아이폰 내장 한국어 성우 목록 -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[12px] font-semibold text-[#636366]">2. 기기 내장 한국어 성우 선택</label>
+        <select id="koVoiceSelect" onchange="selectSystemVoice(this.value)" class="w-full bg-[#F2F2F7] rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#1C1C1E] focus:outline-none"></select>
+        <p class="text-[11px] text-[#8E8E93] leading-relaxed">
+          아이폰 <strong>설정 → 손쉬운 사용 → 음성 콘텐츠 → 말하기 → 한국어</strong>에서 '향상된 품질' 음성을 다운로드하면 훨씬 자연스러워집니다.
+        </p>
+      </div>
+
+      <!-- 선택 사항: 프리미엄 AI 성우 (OpenAI TTS API) -->
+      <div class="bg-[#F2F2F7] rounded-2xl p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-bold text-[#1C1C1E]">✨ 실제 사람 같은 AI 성우 (선택)</span>
+          <span id="aiVoiceBadge" class="text-[11px] font-semibold text-[#8E8E93]">미연결</span>
+        </div>
+        <p class="text-[11px] text-[#636366] leading-relaxed">
+          제미나이 라이브처럼 자연스러운 사람 호흡과 억양을 원하시면 OpenAI API 키를 입력하세요. (기기 내부에만 저장됩니다)
+        </p>
+        <input
+          id="openaiKeyInput"
+          type="password"
+          placeholder="sk-... (없으면 비워두세요)"
+          class="w-full bg-white rounded-xl px-3 py-2 text-[12px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
+        />
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="openaiVoicePick" class="bg-white rounded-xl px-2.5 py-2 text-[12px] font-semibold text-[#1C1C1E] focus:outline-none">
+            <option value="nova">Nova (밝고 자연스러운 여성)</option>
+            <option value="shimmer">Shimmer (부드럽고 따뜻한 여성)</option>
+            <option value="alloy">Alloy (중성적이고 깔끔한 톤)</option>
+            <option value="echo">Echo (차분한 남성 톤)</option>
+          </select>
+          <button type="button" onclick="saveOpenAiVoice()" class="py-2 rounded-xl bg-[#007AFF] text-white text-[12px] font-semibold active:scale-95 transition">
+            저장 및 들어보기
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="testCurrentVoice()" class="py-3 rounded-2xl bg-[#1C1C1E] text-white text-[14px] font-semibold active:opacity-85 transition">
+          🔊 지금 목소리 듣기
+        </button>
+        <button type="button" onclick="closeVoiceSettings()" class="py-3 rounded-2xl bg-[#F2F2F7] text-[#1C1C1E] text-[14px] font-medium">
+          닫기
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- 아이폰 시스템 알림 권한 연결 모달 -->
@@ -392,7 +467,7 @@
     }
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const STORAGE_KEY = 'pp_perfect_program_v7';
+    const STORAGE_KEY = 'pp_perfect_program_v8';
 
     const CURRENCY_META = [
       { code: 'USD', flag: '🇺🇸', name: '미국 달러', unit: 1, aliases: ['달러', '불', '미국', 'usd'] },
@@ -422,6 +497,10 @@
 
     let state = {
       tab: 'chat',
+      voicePreset: 'natural',
+      selectedVoiceURI: '',
+      openaiApiKey: '',
+      openaiVoice: 'nova',
       memos: [
         { id: 1, text: 'PP(Perfect Program) 온라인 가동 시작', time: '시스템 기본 기록' }
       ],
@@ -675,12 +754,19 @@
       }
     }
 
-    // ==================== PP 라이브 (iOS 잠금 해제 + 경쾌한 음성 엔진) ====================
+    // ==================== PP 라이브 (자연스러운 톤 + 성우 선택 + OpenAI TTS 지원) ====================
     let liveActive = false;
     let voiceMuted = false;
     let speechUnlocked = false;
     let liveRecognition = null;
     let speechQueueTimer = null;
+    let currentAudioEl = null;
+
+    const VOICE_PRESETS = {
+      natural: { pitch: 1.0, rate: 1.02 },
+      bright: { pitch: 1.06, rate: 1.06 },
+      calm: { pitch: 0.94, rate: 0.98 }
+    };
 
     function unlockIOSSpeech() {
       if (!('speechSynthesis' in window)) return;
@@ -696,15 +782,95 @@
       } catch (e) {}
     }
 
-    function getCheerfulKoreanVoice() {
-      if (!('speechSynthesis' in window)) return null;
-      const voices = window.speechSynthesis.getVoices();
-      const koVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('ko'));
+    function getKoreanVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      return window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().includes('ko'));
+    }
+
+    function getSelectedKoreanVoice() {
+      const koVoices = getKoreanVoices();
       if (koVoices.length === 0) return null;
+      if (state.selectedVoiceURI) {
+        const matched = koVoices.find(v => v.voiceURI === state.selectedVoiceURI);
+        if (matched) return matched;
+      }
       return (
-        koVoices.find(v => /yuna|유나|sunhi|heami|sora|google/i.test(v.name)) ||
+        koVoices.find(v => /premium|enhanced|sora|yuna/i.test(v.name)) ||
         koVoices[0]
       );
+    }
+
+    function openVoiceSettings() {
+      unlockIOSSpeech();
+      const koVoices = getKoreanVoices();
+      const selectEl = document.getElementById('koVoiceSelect');
+      if (koVoices.length > 0) {
+        selectEl.innerHTML = koVoices.map(v => {
+          const selected = (state.selectedVoiceURI === v.voiceURI) ? 'selected' : '';
+          return `<option value="${v.voiceURI}" ${selected}>${v.name} (${v.lang})</option>`;
+        }).join('');
+      } else {
+        selectEl.innerHTML = `<option value="">기본 한국어 음성</option>`;
+      }
+
+      updatePresetButtonsUI();
+      document.getElementById('openaiKeyInput').value = state.openaiApiKey || '';
+      document.getElementById('openaiVoicePick').value = state.openaiVoice || 'nova';
+      document.getElementById('aiVoiceBadge').textContent = state.openaiApiKey ? 'AI 성우 연결됨' : '미연결';
+      document.getElementById('aiVoiceBadge').className = state.openaiApiKey
+        ? 'text-[11px] font-semibold text-[#34C759]'
+        : 'text-[11px] font-semibold text-[#8E8E93]';
+
+      document.getElementById('voiceSheet').classList.remove('hidden');
+    }
+
+    function closeVoiceSettings() {
+      document.getElementById('voiceSheet').classList.add('hidden');
+    }
+
+    function updatePresetButtonsUI() {
+      ['natural', 'bright', 'calm'].forEach(key => {
+        const btn = document.getElementById(`preset-${key}`);
+        if (!btn) return;
+        btn.className = (state.voicePreset === key)
+          ? 'py-2.5 px-2 rounded-xl bg-[#1C1C1E] text-white text-[12px] font-semibold transition'
+          : 'py-2.5 px-2 rounded-xl bg-[#F2F2F7] text-[#1C1C1E] text-[12px] font-semibold transition';
+      });
+    }
+
+    function selectVoicePreset(presetKey) {
+      state.voicePreset = presetKey;
+      save();
+      updatePresetButtonsUI();
+      testCurrentVoice();
+    }
+
+    function selectSystemVoice(uri) {
+      state.selectedVoiceURI = uri;
+      save();
+      testCurrentVoice();
+    }
+
+    function saveOpenAiVoice() {
+      state.openaiApiKey = document.getElementById('openaiKeyInput').value.trim();
+      state.openaiVoice = document.getElementById('openaiVoicePick').value || 'nova';
+      save();
+      document.getElementById('aiVoiceBadge').textContent = state.openaiApiKey ? 'AI 성우 연결됨' : '미연결';
+      document.getElementById('aiVoiceBadge').className = state.openaiApiKey
+        ? 'text-[11px] font-semibold text-[#34C759]'
+        : 'text-[11px] font-semibold text-[#8E8E93]';
+      testCurrentVoice();
+    }
+
+    function testCurrentVoice() {
+      unlockIOSSpeech();
+      if (voiceMuted) {
+        voiceMuted = false;
+        document.getElementById('voiceMuteBtn').textContent = '음성 켜짐';
+      }
+      const sample = '안녕하세요, 피피입니다. 지금 목소리 톤은 들으시기에 어떠신가요?';
+      document.getElementById('liveAiCaption').textContent = sample;
+      speakLiveKorean(sample);
     }
 
     function setLiveVisualState(mode, hintText) {
@@ -745,18 +911,27 @@
       const btn = document.getElementById('voiceMuteBtn');
       if (voiceMuted) {
         btn.textContent = '음성 꺼짐';
-        clearTimeout(speechQueueTimer);
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        stopAllAudio();
       } else {
         btn.textContent = '음성 켜짐';
       }
     }
 
-    function interruptLiveSpeech() {
+    function stopAllAudio() {
       clearTimeout(speechQueueTimer);
+      if (currentAudioEl) {
+        try {
+          currentAudioEl.pause();
+          currentAudioEl = null;
+        } catch (e) {}
+      }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+    }
+
+    function interruptLiveSpeech() {
+      stopAllAudio();
       if (liveActive) {
         startLiveListeningCycle();
       } else {
@@ -764,26 +939,59 @@
       }
     }
 
-    function testCheerfulVoice() {
-      unlockIOSSpeech();
-      if (voiceMuted) {
-        voiceMuted = false;
-        document.getElementById('voiceMuteBtn').textContent = '음성 켜짐';
+    async function speakWithOpenAI(cleanText, onDone) {
+      try {
+        setLiveVisualState('speaking', 'AI 성우 음성 생성 중...');
+        const res = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${state.openaiApiKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: cleanText,
+            voice: state.openaiVoice || 'nova',
+            speed: 1.03
+          })
+        });
+        if (!res.ok) throw new Error('TTS API Error');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentAudioEl = audio;
+
+        audio.onplay = () => {
+          setLiveVisualState('speaking', 'AI 성우가 답변 중... (누르면 말 끊기)');
+        };
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          currentAudioEl = null;
+          setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '오브를 눌러 대화를 이어가세요.');
+          if (onDone) onDone();
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          currentAudioEl = null;
+          setLiveVisualState('idle', '자막으로 답변을 확인해 주세요.');
+          if (onDone) onDone();
+        };
+        await audio.play();
+        return true;
+      } catch (e) {
+        return false;
       }
-      const sample = '안녕하세요! 완벽한 프로그램 피피입니다. 오늘도 기분 좋은 하루 보내세요!';
-      document.getElementById('liveAiCaption').textContent = sample;
-      speakLiveKorean(sample);
     }
 
-    function speakLiveKorean(text, onDone) {
-      clearTimeout(speechQueueTimer);
+    async function speakLiveKorean(text, onDone) {
+      stopAllAudio();
       const cleanForSpeech = text
         .replace(/[\[\]•💡📌☀️⛅🌫️🌧️❄️⛈️🇺🇸🇪🇺🇯🇵🇨🇳🇬🇧🇨🇭🇨🇦🇦🇺🇭🇰🇸🇬🇹🇼🇹🇭🇻🇳🇵🇭]/g, '')
         .replace(/\n+/g, '. ')
         .replace(/\s+/g, ' ')
         .trim();
 
-      if (voiceMuted || !('speechSynthesis' in window)) {
+      if (voiceMuted || !cleanForSpeech) {
         setLiveVisualState('speaking', '자막으로 응답했습니다.');
         speechQueueTimer = setTimeout(() => {
           setLiveVisualState('idle', liveActive ? '다음 말씀을 기다리고 있습니다.' : '오브를 눌러 대화를 이어가세요.');
@@ -792,9 +1000,22 @@
         return;
       }
 
+      // OpenAI API 키가 등록되어 있으면 실제 사람 같은 AI 성우 우선 사용
+      if (state.openaiApiKey && state.openaiApiKey.startsWith('sk-')) {
+        const ok = await speakWithOpenAI(cleanForSpeech, onDone);
+        if (ok) return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        setLiveVisualState('idle', '자막으로 답변을 확인해 주세요.');
+        if (onDone) onDone();
+        return;
+      }
+
+      const preset = VOICE_PRESETS[state.voicePreset] || VOICE_PRESETS.natural;
+
       const startSpeakingChunks = () => {
         try {
-          // 문장 단위로 쪼개어 iOS Safari 장문 묵음 버그 방지
           const chunks = cleanForSpeech
             .split(/(?<=[.!?])\s+/)
             .map(s => s.trim())
@@ -805,7 +1026,7 @@
             return;
           }
 
-          const cheerfulVoice = getCheerfulKoreanVoice();
+          const chosenVoice = getSelectedKoreanVoice();
           let index = 0;
 
           const speakNext = () => {
@@ -817,10 +1038,10 @@
 
             const utter = new SpeechSynthesisUtterance(chunks[index]);
             utter.lang = 'ko-KR';
-            utter.pitch = 1.18; // 밝고 경쾌한 톤
-            utter.rate = 1.13;  // 활기차고 경쾌한 속도
+            utter.pitch = preset.pitch;
+            utter.rate = preset.rate;
             utter.volume = 1.0;
-            if (cheerfulVoice) utter.voice = cheerfulVoice;
+            if (chosenVoice) utter.voice = chosenVoice;
 
             let finished = false;
             const handleFinish = () => {
@@ -832,19 +1053,18 @@
             };
 
             utter.onstart = () => {
-              setLiveVisualState('speaking', '경쾌한 목소리로 답변 중... (누르면 말 끊기)');
+              setLiveVisualState('speaking', 'PP가 답변 중... (누르면 말 끊기)');
             };
             utter.onend = handleFinish;
             utter.onerror = handleFinish;
 
-            // iOS에서 onend가 누락될 경우를 대비한 안전 타이머
-            const fallbackMs = Math.max(2200, chunks[index].length * 190);
+            const fallbackMs = Math.max(2400, chunks[index].length * 210);
             speechQueueTimer = setTimeout(handleFinish, fallbackMs);
 
             window.speechSynthesis.speak(utter);
           };
 
-          setLiveVisualState('speaking', '경쾌한 목소리로 답변 중...');
+          setLiveVisualState('speaking', 'PP가 답변 중...');
           speakNext();
         } catch (e) {
           setLiveVisualState('idle', '자막으로 답변을 확인해 주세요.');
@@ -852,7 +1072,6 @@
         }
       };
 
-      // 이미 재생 중일 때만 cancel 후 60ms 대기 (iOS Safari 즉시 cancel+speak 버그 우회)
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
         speechQueueTimer = setTimeout(startSpeakingChunks, 60);
@@ -922,11 +1141,11 @@
       unlockIOSSpeech();
       if (liveActive) {
         stopLiveSession();
-        speakLiveKorean('라이브 세션을 종료합니다. 언제든 다시 불러주세요!');
+        speakLiveKorean('라이브 세션을 종료합니다. 언제든 다시 불러주세요.');
       } else {
         liveActive = true;
         document.getElementById('liveSessionBtn').textContent = '라이브 종료';
-        const intro = '네, 피피 라이브가 연결되었습니다! 무엇이든 편하게 말씀해 주세요!';
+        const intro = '네, 피피 라이브가 연결되었습니다. 무엇이든 편하게 말씀해 주세요.';
         document.getElementById('liveAiCaption').textContent = intro;
         speakLiveKorean(intro, () => {
           if (liveActive) startLiveListeningCycle();
@@ -936,21 +1155,18 @@
 
     function stopLiveSession() {
       liveActive = false;
-      clearTimeout(speechQueueTimer);
+      stopAllAudio();
       const btn = document.getElementById('liveSessionBtn');
       if (btn) btn.textContent = '라이브 세션 시작';
       if (liveRecognition) {
         try { liveRecognition.abort(); } catch (e) {}
       }
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-      setLiveVisualState('idle', '오브를 누르거나 아래 주제를 탭하면 경쾌한 목소리로 답합니다');
+      setLiveVisualState('idle', '오브를 누르거나 아래 주제를 탭해 대화를 시작하세요');
     }
 
     function handleOrbTap() {
       unlockIOSSpeech();
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+      if ((currentAudioEl && !currentAudioEl.paused) || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
         interruptLiveSpeech();
         return;
       }
