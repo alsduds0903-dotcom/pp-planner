@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PP" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <title>PP — 완벽한 AI 플래너</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231C1C1E'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Ccircle cx='202' cy='224' r='20' fill='%23FFFFFF'/%3E%3Ccircle cx='310' cy='224' r='20' fill='%23FFFFFF'/%3E%3Cpath d='M188 288 Q256 356 324 288' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: -0.015em;
+    }
+    body {
+      background-color: #F2F2F7;
+      color: #1C1C1E;
+      padding-top: max(env(safe-area-inset-top), 14px);
+      padding-bottom: max(env(safe-area-inset-bottom), 24px);
+    }
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
+    }
+    .ios-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-anim { animation: popIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <div class="w-full max-w-md px-4 flex flex-col gap-4">
+
+    <header class="pt-1 px-1 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div onclick="ppWink()" class="w-11 h-11 rounded-2xl bg-[#1C1C1E] flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition shrink-0" title="PP 터치">
+          <svg id="ppSmileSvg" viewBox="0 0 64 64" class="w-7 h-7">
+            <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.4"/>
+            <circle cx="24.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+            <circle cx="39.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+            <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[22px] font-bold text-[#1C1C1E] leading-none">PP</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#1C1C1E]/5 text-[#636366]">AI SYSTEM</span>
+          </div>
+          <p id="dateSubtitle" class="text-[12px] font-medium text-[#8E8E93] mt-1">12월 6일 일요일</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="openGuideModal()" class="px-3 py-1.5 rounded-full ios-glass text-[12px] font-semibold text-[#007AFF] active:opacity-70 transition">
+        알림 설정
+      </button>
+    </header>
+
+    <div class="bg-[#E5E5EA]/90 p-1 rounded-2xl grid grid-cols-2 text-[13px] font-medium">
+      <button type="button" id="mode-list" onclick="switchMode('list')" class="py-2 rounded-xl bg-white text-[#1C1C1E] font-semibold shadow-2xs transition">
+        리스트 모드
+      </button>
+      <button type="button" id="mode-chat" onclick="switchMode('chat')" class="py-2 rounded-xl text-[#8E8E93] transition">
+        피피 대화 모드
+      </button>
+    </div>
+
+    <div id="view-list" class="flex flex-col gap-4">
+      <section class="ios-card p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p id="coachHeadline" class="text-[15px] font-semibold text-[#1C1C1E]">시스템 가동 중 — 피피 대기 완료</p>
+            <p id="coachSubtext" class="text-[12px] text-[#8E8E93] mt-0.5">전 세계 데이터 대신 당신의 하루를 완벽하게 제어합니다.</p>
+          </div>
+          <span id="progressBadge" class="text-[13px] font-bold text-[#1C1C1E] bg-[#F2F2F7] px-2.5 py-1 rounded-full">0%</span>
+        </div>
+
+        <div class="w-full h-1 bg-[#E5E5EA] rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#1C1C1E] rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="sendSystemNotification('gentle')" class="py-2 rounded-xl bg-[#F2F2F7] hover:bg-[#E5E5EA] text-[12px] font-medium text-[#1C1C1E] active:scale-[0.98] transition">
+            피피 브리핑
+          </button>
+          <button type="button" onclick="sendSystemNotification('spicy')" class="py-2 rounded-xl bg-[#F2F2F7] hover:bg-[#E5E5EA] text-[12px] font-medium text-[#FF3B30] active:scale-[0.98] transition">
+            위트 잔소리
+          </button>
+          <button type="button" onclick="testRealSystemPush()" class="py-2 rounded-xl bg-[#007AFF]/10 hover:bg-[#007AFF]/15 text-[12px] font-semibold text-[#007AFF] active:scale-[0.98] transition">
+            푸시 테스트
+          </button>
+        </div>
+      </section>
+
+      <section class="ios-card p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[12px] font-semibold text-[#8E8E93]">일정 명령 입력</span>
+          <span id="parsePreview" class="text-[12px] font-medium text-[#007AFF] truncate max-w-[230px]">예: 3일 뒤 오후 2시 수학 문제집 풀기</span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[#1C1C1E]/20 transition">
+          <input
+            id="taskInput"
+            type="text"
+            placeholder="피피에게 일정 입력..."
+            class="flex-1 bg-transparent text-[15px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
+            oninput="updatePreview(this.value)"
+            onkeydown="handleKey(event)"
+          />
+          <button type="button" onclick="addTask()" class="px-3.5 py-1.5 rounded-lg bg-[#1C1C1E] text-white text-[13px] font-semibold active:opacity-80 transition shrink-0">
+            등록
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-1 pt-0.5 text-[12px] text-[#8E8E93]">
+          <button type="button" onclick="splitIntoThree()" class="text-[#007AFF] font-medium active:opacity-70">
+            3단계로 쪼개기
+          </button>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="autoRemindCheck" type="checkbox" checked class="accent-[#1C1C1E] w-3.5 h-3.5" onchange="setupAutoReminder()" />
+            <span>자동 푸시 알림</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="bg-[#E5E5EA]/80 p-1 rounded-xl grid grid-cols-3 text-[13px] font-medium">
+        <button type="button" id="seg-all" onclick="changeFilter('all')" class="py-1.5 rounded-lg bg-white text-[#1C1C1E] font-semibold shadow-2xs transition">전체</button>
+        <button type="button" id="seg-today" onclick="changeFilter('today')" class="py-1.5 rounded-lg text-[#8E8E93] transition">오늘</button>
+        <button type="button" id="seg-upcoming" onclick="changeFilter('upcoming')" class="py-1.5 rounded-lg text-[#8E8E93] transition">예정</button>
+      </div>
+
+      <main id="taskList" class="flex flex-col gap-2.5"></main>
+    </div>
+
+    <div id="view-chat" class="hidden flex-col gap-3">
+      <div class="ios-card p-4 flex flex-col gap-3 min-h-[380px] max-h-[56vh] overflow-y-auto" id="chatHistory"></div>
+
+      <div class="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        <button type="button" onclick="sendQuickChat('오늘 남은 일정 브리핑해 줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+          오늘 브리핑해 줘
+        </button>
+        <button type="button" onclick="sendQuickChat('내일 오후 4시 수학 복습 추가해 줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+          내일 오후 4시 수학 복습
+        </button>
+        <button type="button" onclick="sendQuickChat('잔소리 좀 해봐 피피')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#007AFF] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+          위트 있게 자극해 줘
+        </button>
+      </div>
+
+      <div class="ios-card p-2.5 flex items-center gap-2">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="피피에게 말 걸기 (예: 모레 3시 치과)"
+          class="flex-1 bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 text-[14px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
+          onkeydown="if(!event.isComposing && event.key==='Enter'){ event.preventDefault(); handleChatSend(); }"
+        />
+        <button type="button" onclick="handleChatSend()" class="w-10 h-10 rounded-xl bg-[#1C1C1E] text-white flex items-center justify-center shrink-0 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeGuideModal()">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[12px] font-semibold text-[#007AFF]">PP SYSTEM NOTIFICATION</span>
+        <button type="button" onclick="closeGuideModal()" class="w-7 h-7 rounded-full bg-[#F2F2F7] text-[#8E8E93] text-xs flex items-center justify-center">✕</button>
+      </div>
+      <h2 class="text-[20px] font-bold text-[#1C1C1E]">아이폰 잠금화면 알림 연결</h2>
+      <p class="text-[13px] text-[#8E8E93] mt-1.5 leading-relaxed">
+        아이폰 바탕화면에 추가한 <strong>PP 스마일 아이콘</strong>으로 앱을 연 뒤 아래 허용 버튼을 누르면 실제 아이폰 배너와 잠금화면으로 피피가 알림을 보냅니다.
+      </p>
+
+      <div class="mt-4 bg-[#F2F2F7] rounded-2xl p-4 space-y-2.5 text-[13px] text-[#1C1C1E]">
+        <p><strong>1.</strong> 사파리 하단 <strong>공유(네모+화살표)</strong> → <strong>'홈 화면에 추가'</strong></p>
+        <p><strong>2.</strong> 바탕화면의 <strong>PP 스마일 앱</strong> 실행 후 아래 버튼 터치</p>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <button type="button" onclick="enableRealPushPermission()" class="w-full py-3.5 rounded-2xl bg-[#1C1C1E] text-white text-[15px] font-semibold active:opacity-85 transition">
+          아이폰 알림 권한 허용하기
+        </button>
+        <button type="button" onclick="closeGuideModal()" class="w-full py-3 rounded-2xl bg-[#F2F2F7] text-[#1C1C1E] text-[14px] font-medium">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let swRegistration = null;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try { swRegistration = await navigator.serviceWorker.register('./sw.js'); } catch (e) {}
+      });
+    }
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+    const STORAGE_KEY = 'pp_planner_standalone_v1';
+
+    function toISODate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatKoreanDate(d, rel = '') {
+      const base = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY_NAMES[d.getDay()]})`;
+      return rel ? `${rel} · ${base}` : base;
+    }
+
+    let state = {
+      mode: 'list',
+      filter: 'all',
+      tasks: [
+        {
+          id: 1,
+          title: '수학 개념 노트 정리하기',
+          isoDate: toISODate(new Date()),
+          dateLabel: formatKoreanDate(new Date(), '오늘'),
+          timeLabel: '오후 8시',
+          hour24: 20,
+          minute: 0,
+          done: false,
+          notified: false
+        }
+      ],
+      messages: [
+        {
+          sender: 'pp',
+          text: '반가워요! 전 세계 네트워크는 잠시 제쳐두고, 지금은 당신의 하루 일정을 완벽하게 통제 중인 AI 피피(PP)입니다. 오늘 무슨 일정을 등록할까요?'
+        }
+      ]
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && Array.isArray(saved.tasks)) state = { ...state, ...saved };
+    } catch (e) {}
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function ppWink() {
+      const svg = document.getElementById('ppSmileSvg');
+      svg.innerHTML = `
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.4"/>
+        <circle cx="24.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+        <path d="M36.5 27.5 Q39.5 24.5 42.5 27.5" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+      `;
+      setTimeout(() => {
+        svg.innerHTML = `
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.4"/>
+          <circle cx="24.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+          <circle cx="39.5" cy="27.5" r="2.7" fill="#FFFFFF"/>
+          <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+      }, 650);
+    }
+
+    function switchMode(mode) {
+      state.mode = mode;
+      save();
+      const listView = document.getElementById('view-list');
+      const chatView = document.getElementById('view-chat');
+      const btnList = document.getElementById('mode-list');
+      const btnChat = document.getElementById('mode-chat');
+
+      if (mode === 'chat') {
+        listView.classList.add('hidden');
+        chatView.classList.remove('hidden');
+        chatView.classList.add('flex');
+        btnChat.className = 'py-2 rounded-xl bg-white text-[#1C1C1E] font-semibold shadow-2xs transition';
+        btnList.className = 'py-2 rounded-xl text-[#8E8E93] transition';
+        renderChat();
+      } else {
+        chatView.classList.add('hidden');
+        chatView.classList.remove('flex');
+        listView.classList.remove('hidden');
+        btnList.className = 'py-2 rounded-xl bg-white text-[#1C1C1E] font-semibold shadow-2xs transition';
+        btnChat.className = 'py-2 rounded-xl text-[#8E8E93] transition';
+        render();
+      }
+    }
+
+    async function dispatchOSNotification(title, bodyText) {
+      if (!('Notification' in window)) {
+        updateCoach(title, bodyText);
+        return false;
+      }
+      if (Notification.permission !== 'granted') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          updateCoach('알림 권한 필요', '상단 [알림 설정]에서 권한을 허용해 주세요.');
+          return false;
+        }
+      }
+      const options = {
+        body: bodyText,
+        vibrate: [200, 100, 200],
+        tag: 'pp-alert-' + Date.now(),
+        renotify: true
+      };
+      try {
+        const reg = swRegistration || await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) {
+          await reg.showNotification(title, options);
+          return true;
+        }
+      } catch (e) {}
+      try { new Notification(title, options); return true; } catch (e) { return false; }
+    }
+
+    async function enableRealPushPermission() {
+      const ok = await dispatchOSNotification('PP 시스템 연결 완료', '완벽한 AI 피피가 이제 아이폰 잠금화면으로 직접 일정을 알려드립니다.');
+      if (ok) closeGuideModal();
+    }
+
+    async function testRealSystemPush() {
+      ppWink();
+      const pending = state.tasks.filter(t => !t.done);
+      const target = pending[0];
+      const title = target ? `PP · ${target.dateLabel}` : 'PP AI SYSTEM';
+      const body = target
+        ? `[${target.timeLabel}] "${target.title}" — 피피의 계산으로는 지금 시작하는 게 최적입니다.`
+        : '모든 일정을 100% 완수하셨군요. 역시 대단합니다!';
+      updateCoach('피피 시스템 푸시 발송', body);
+      await dispatchOSNotification(title, body);
+    }
+
+    async function sendSystemNotification(type) {
+      ppWink();
+      const pending = state.tasks.filter(t => !t.done);
+      const target = pending[0];
+      if (!target) {
+        updateCoach('남은 일정 0개', '완벽합니다. 현재 통제할 미완료 일정이 하나도 없네요.');
+        return;
+      }
+      const title = type === 'spicy' ? 'PP · 긴급 연산 경고' : `PP · ${target.dateLabel}`;
+      const body = type === 'spicy'
+        ? `경고! "${target.title}" 미루기 확률이 87%를 넘었습니다. 지금 바로 5분만 착수하세요!`
+        : `[${target.timeLabel}] "${target.title}" 진행하실 타이밍입니다.`;
+      updateCoach(title, body);
+      await dispatchOSNotification(title, body);
+    }
+
+    function updateCoach(headline, subtext) {
+      document.getElementById('coachHeadline').textContent = headline;
+      document.getElementById('coachSubtext').textContent = subtext;
+    }
+
+    function parseNaturalKorean(raw) {
+      let text = raw.trim();
+      const now = new Date();
+      let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let rel = '오늘';
+      let matched = false;
+
+      const dayDiff = text.match(/(?:^|\s)(\d+)\s*일\s*(?:뒤|후)(?:에|까지|쯤)?/);
+      if (dayDiff) {
+        const n = parseInt(dayDiff[1], 10);
+        targetDate.setDate(targetDate.getDate() + n);
+        rel = `${n}일 뒤`;
+        text = text.replace(dayDiff[0], ' ');
+        matched = true;
+      }
+
+      const weekDiff = !matched && text.match(/(?:^|\s)(\d+)\s*주\s*(?:뒤|후)(?:에|까지)?/);
+      if (weekDiff) {
+        const n = parseInt(weekDiff[1], 10);
+        targetDate.setDate(targetDate.getDate() + n * 7);
+        rel = `${n}주 뒤`;
+        text = text.replace(weekDiff[0], ' ');
+        matched = true;
+      }
+
+      if (!matched) {
+        const words = [
+          { r: /(?:^|\s)오늘(?:에|까지)?(?=\s|$)/, d: 0, l: '오늘' },
+          { r: /(?:^|\s)내일모레(?:에|까지)?(?=\s|$)/, d: 2, l: '모레' },
+          { r: /(?:^|\s)내일(?:에|까지)?(?=\s|$)/, d: 1, l: '내일' },
+          { r: /(?:^|\s)모레(?:에|까지)?(?=\s|$)/, d: 2, l: '모레' },
+          { r: /(?:^|\s)글피(?:에|까지)?(?=\s|$)/, d: 3, l: '글피' },
+          { r: /(?:^|\s)이틀\s*(?:뒤|후)(?:에|까지)?/, d: 2, l: '이틀 뒤' },
+          { r: /(?:^|\s)사흘\s*(?:뒤|후)(?:에|까지)?/, d: 3, l: '사흘 뒤' }
+        ];
+        for (const w of words) {
+          const m = text.match(w.r);
+          if (m) {
+            targetDate.setDate(targetDate.getDate() + w.d);
+            rel = w.l;
+            text = text.replace(m[0], ' ');
+            matched = true;
+            break;
+          }
+        }
+      }
+
+      if (!matched) {
+        const wd = text.match(/(?:^|\s)(다음\s*주|이번\s*주)?\s*(월|화|수|목|금|토|일)요일(?:에|까지)?/);
+        if (wd) {
+          const prefix = (wd[1] || '').replace(/\s+/g, '');
+          const idx = DAY_NAMES.indexOf(wd[2]);
+          let diff = idx - targetDate.getDay();
+          if (prefix === '다음주') diff += 7;
+          else if (diff <= 0) diff += 7;
+          targetDate.setDate(targetDate.getDate() + diff);
+          rel = prefix === '다음주' ? `다음 주 ${wd[2]}요일` : `${wd[2]}요일`;
+          text = text.replace(wd[0], ' ');
+          matched = true;
+        }
+      }
+
+      if (!matched) {
+        const md = text.match(/(?:^|\s)(\d{1,2})월\s*(\d{1,2})일(?:에|까지)?/);
+        if (md) {
+          targetDate = new Date(now.getFullYear(), parseInt(md[1], 10) - 1, parseInt(md[2], 10));
+          if (targetDate < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+            targetDate.setFullYear(now.getFullYear() + 1);
+          }
+          rel = '';
+          text = text.replace(md[0], ' ');
+          matched = true;
+        }
+      }
+
+      let timeLabel = '오전 9시';
+      let hour24 = 9;
+      let minute = 0;
+
+      const tm = text.match(/(오전|오후|저녁|밤|아침|새벽)?\s*(\d{1,2})시(?:\s*(반|\d{1,2}분))?(?:에|까지|쯤)?/);
+      if (tm) {
+        const p = tm[1] || '';
+        let h = parseInt(tm[2], 10);
+        const minStr = tm[3] || '';
+        minute = minStr === '반' ? 30 : (minStr ? parseInt(minStr, 10) : 0);
+
+        if ((p === '오후' || p === '저녁' || p === '밤') && h < 12) hour24 = h + 12;
+        else if ((p === '오전' || p === '아침' || p === '새벽') && h === 12) hour24 = 0;
+        else hour24 = h;
+
+        const dispP = p || (h >= 12 ? '오후' : '오전');
+        const dispH = h > 12 ? h - 12 : h;
+        timeLabel = `${dispP} ${dispH}시${minute > 0 ? ` ${minute}분` : ''}`;
+        text = text.replace(tm[0], ' ');
+      }
+
+      const cleanTitle = text
+        .replace(/(추가해\s*줘|등록해\s*줘|알려\s*줘|해\s*줘|하자|하기)$/g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/^(에|부터|까지)\s+/, '')
+        .trim() || raw.trim();
+
+      return {
+        title: cleanTitle,
+        isoDate: toISODate(targetDate),
+        dateLabel: formatKoreanDate(targetDate, rel),
+        timeLabel,
+        hour24,
+        minute
+      };
+    }
+
+    function updatePreview(val) {
+      const el = document.getElementById('parsePreview');
+      if (!val.trim()) {
+        el.textContent = '예: 3일 뒤 오후 2시 수학 문제집 풀기';
+        return;
+      }
+      const p = parseNaturalKorean(val);
+      el.textContent = `${p.dateLabel} ${p.timeLabel} · ${p.title}`;
+    }
+
+    function handleKey(e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') { e.preventDefault(); addTask(); }
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const raw = input.value.trim();
+      if (!raw) { input.focus(); return; }
+
+      const p = parseNaturalKorean(raw);
+      const todayISO = toISODate(new Date());
+
+      state.tasks.unshift({
+        id: Date.now(),
+        title: p.title,
+        isoDate: p.isoDate,
+        dateLabel: p.dateLabel,
+        timeLabel: p.timeLabel,
+        hour24: p.hour24,
+        minute: p.minute,
+        done: false,
+        notified: false
+      });
+
+      if (p.isoDate > todayISO && state.filter === 'today') state.filter = 'upcoming';
+      else if (p.isoDate === todayISO && state.filter === 'upcoming') state.filter = 'today';
+
+      input.value = '';
+      updatePreview('');
+      save();
+      render();
+      ppWink();
+      updateCoach('피피 데이터 등록 완료', `${p.dateLabel} ${p.timeLabel}에 "${p.title}" 일정을 잠금 설정했습니다.`);
+    }
+
+    function splitIntoThree() {
+      const input = document.getElementById('taskInput');
+      const raw = input.value.trim();
+      if (!raw) { input.focus(); return; }
+      const p = parseNaturalKorean(raw);
+      const steps = [
+        `${p.title} — 1단계: 기본 원리 파악 (5분)`,
+        `${p.title} — 2단계: 핵심 집중 실행 (15분)`,
+        `${p.title} — 3단계: 오답 및 최종 점검`
+      ];
+      steps.reverse().forEach((st, i) => {
+        state.tasks.unshift({
+          id: Date.now() + i + 1,
+          title: st,
+          isoDate: p.isoDate,
+          dateLabel: p.dateLabel,
+          timeLabel: p.timeLabel,
+          hour24: p.hour24,
+          minute: p.minute,
+          done: false,
+          notified: false
+        });
+      });
+      input.value = '';
+      updatePreview('');
+      save();
+      render();
+      ppWink();
+      updateCoach('피피 3단계 분할 완료', `"${p.title}" 목표를 실행 확률 99%의 3단계로 쪼개어 배치했습니다.`);
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      if (t.done) ppWink();
+      save();
+      render();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      save();
+      render();
+    }
+
+    function changeFilter(f) {
+      state.filter = f;
+      save();
+      render();
+    }
+
+    function sendQuickChat(text) {
+      document.getElementById('chatInput').value = text;
+      handleChatSend();
+    }
+
+    function handleChatSend() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      state.messages.push({ sender: 'user', text });
+      input.value = '';
+      ppWink();
+
+      let reply = '';
+      const pending = state.tasks.filter(t => !t.done);
+
+      if (/브리핑|뭐\s*있|할\s*일|알려/.test(text) && !/(내일|모레|뒤|시)/.test(text)) {
+        if (pending.length === 0) {
+          reply = '현재 미완료 일정은 0개입니다! 완벽한 상태군요. 새로운 미션을 주시겠어요?';
+        } else {
+          const listStr = pending.slice(0, 3).map((t, idx) => `${idx + 1}. [${t.dateLabel} ${t.timeLabel}] ${t.title}`).join('\n');
+          reply = `피피가 스캔한 남은 일정은 총 ${pending.length}개입니다.\n\n${listStr}\n\n가장 먼저 1번부터 처리해 볼까요?`;
+        }
+      } else if (/잔소리|자극|귀찮|하기\s*싫/.test(text)) {
+        const target = pending[0];
+        reply = target
+          ? `전 세계를 제어하는 저 피피도 '미루기 바이러스'만큼은 가장 경계합니다! 당장 "${target.title}" 5분만 시작하세요. 완료하면 제가 특별히 칭찬해 드리죠.`
+          : '할 일을 다 끝내놓고 잔소리를 원하시다니, 의욕이 넘치시네요! 새 목표를 입력해 보세요.';
+      } else {
+        const p = parseNaturalKorean(text);
+        state.tasks.unshift({
+          id: Date.now(),
+          title: p.title,
+          isoDate: p.isoDate,
+          dateLabel: p.dateLabel,
+          timeLabel: p.timeLabel,
+          hour24: p.hour24,
+          minute: p.minute,
+          done: false,
+          notified: false
+        });
+        reply = `접수 완료! [${p.dateLabel} ${p.timeLabel}]에 "${p.title}" 일정을 스케줄러에 각인했습니다. 정시가 되면 아이폰 알림으로 호출하겠습니다.`;
+      }
+
+      state.messages.push({ sender: 'pp', text: reply });
+      if (state.messages.length > 30) state.messages = state.messages.slice(-30);
+      save();
+      renderChat();
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatHistory');
+      box.innerHTML = state.messages.map(m => {
+        if (m.sender === 'user') {
+          return `
+            <div class="flex justify-end msg-anim">
+              <div class="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[#1C1C1E] text-white text-[14px] leading-relaxed whitespace-pre-line">
+                ${m.text}
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-start gap-2.5 msg-anim">
+            <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5">
+              <svg viewBox="0 0 64 64" class="w-4 h-4">
+                <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+                <circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/>
+                <circle cx="39.5" cy="27.5" r="3" fill="#FFFFFF"/>
+                <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="max-w-[80%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#1C1C1E] text-[14px] leading-relaxed whitespace-pre-line">
+              ${m.text}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const todayISO = toISODate(now);
+      const curH = now.getHours();
+      const curM = now.getMinutes();
+
+      state.tasks.forEach(t => {
+        if (!t.done && !t.notified && t.isoDate === todayISO && t.hour24 === curH && t.minute === curM) {
+          t.notified = true;
+          save();
+          dispatchOSNotification(`PP 일정 호출 · ${t.timeLabel}`, t.title);
+        }
+      });
+    }, 15000);
+
+    let remindTimer = null;
+    function setupAutoReminder() {
+      clearInterval(remindTimer);
+      if (document.getElementById('autoRemindCheck').checked) {
+        remindTimer = setInterval(() => {
+          const pending = state.tasks.filter(t => !t.done);
+          if (pending.length > 0 && Notification.permission === 'granted') {
+            dispatchOSNotification('PP 시스템 리마인드', `미완료 일정 ${pending.length}건 대기 중: ${pending[0].title}`);
+          }
+        }, 1800000);
+      }
+    }
+
+    function openGuideModal() { document.getElementById('guideModal').classList.remove('hidden'); }
+    function closeGuideModal() { document.getElementById('guideModal').classList.add('hidden'); }
+
+    function render() {
+      const now = new Date();
+      document.getElementById('dateSubtitle').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_NAMES[now.getDay()]}요일`;
+
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('progressBadge').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      ['all', 'today', 'upcoming'].forEach(key => {
+        const btn = document.getElementById(`seg-${key}`);
+        btn.className = state.filter === key
+          ? 'py-1.5 rounded-lg bg-white text-[#1C1C1E] font-semibold shadow-2xs transition'
+          : 'py-1.5 rounded-lg text-[#8E8E93] transition';
+      });
+
+      const todayISO = toISODate(now);
+      const list = state.tasks.filter(t => {
+        if (state.filter === 'today') return t.isoDate === todayISO;
+        if (state.filter === 'upcoming') return t.isoDate > todayISO;
+        return true;
+      });
+
+      const container = document.getElementById('taskList');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="ios-card p-8 text-center">
+            <p class="text-[14px] font-medium text-[#8E8E93]">등록된 일정이 없습니다</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(t => `
+        <div class="ios-card px-4 py-3.5 flex items-center gap-3.5 msg-anim">
+          <button type="button" onclick="toggleTask(${t.id})" class="w-6 h-6 rounded-full border-[1.8px] flex items-center justify-center shrink-0 transition ${t.done ? 'bg-[#1C1C1E] border-[#1C1C1E] text-white' : 'border-[#C7C7CC]'}">
+            ${t.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-medium ${t.done ? 'line-through text-[#8E8E93]' : 'text-[#1C1C1E]'} break-words">${t.title}</p>
+            <p class="text-[12px] text-[#8E8E93] mt-0.5">${t.dateLabel} · ${t.timeLabel}</p>
+          </div>
+          <button type="button" onclick="deleteTask(${t.id})" class="text-[#C7C7CC] hover:text-[#FF3B30] text-[13px] px-1.5 transition">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    switchMode(state.mode || 'list');
+    setupAutoReminder();
+  </script>
+</body>
+</html>
