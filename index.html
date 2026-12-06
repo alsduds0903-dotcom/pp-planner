@@ -45,7 +45,6 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
     }
     @keyframes msgSlide {
       from { opacity: 0; transform: translateY(6px); }
@@ -60,7 +59,7 @@
     .mic-recording {
       background-color: #FF3B30 !important;
       color: #FFFFFF !important;
-      transform: scale(1.08);
+      transform: scale(1.06);
       animation: pulseRing 1.2s infinite;
     }
   </style>
@@ -119,12 +118,12 @@
       <div id="chatStream" class="flex-1 ios-card p-4 overflow-y-auto flex flex-col gap-3.5 no-scrollbar"></div>
 
       <!-- 음성 녹음 중 안내 배너 -->
-      <div id="voiceBanner" class="hidden px-3.5 py-2 rounded-2xl bg-[#1C1C1E] text-white text-[12px] font-medium flex items-center justify-between shrink-0 msg-in">
-        <span class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#FF3B30] animate-ping"></span>
-          <span>듣고 있습니다... 말씀하신 뒤 손가락을 떼세요</span>
+      <div id="voiceBanner" class="hidden px-3.5 py-2 rounded-2xl bg-[#1C1C1E] text-white text-[12px] font-medium flex items-center justify-between gap-2 shrink-0 msg-in">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#FF3B30] animate-ping shrink-0"></span>
+          <span id="voiceBannerText" class="truncate">듣고 있습니다... 말씀하세요</span>
         </span>
-        <span class="text-[#8E8E93] text-[11px]">음성 인식</span>
+        <button type="button" onclick="stopVoiceAndSend()" class="text-[#0A84FF] text-[11px] font-semibold shrink-0">완료</button>
       </div>
 
       <!-- 원터치 비서 명령 칩 -->
@@ -146,7 +145,7 @@
         </button>
       </div>
 
-      <!-- 하단 입력창 + 꾹 누르는 마이크 버튼 + 전송 버튼 -->
+      <!-- 하단 입력창 + 마이크 버튼 + 전송 버튼 -->
       <div class="ios-card p-2 flex items-center gap-2 shrink-0">
         <input
           id="userInput"
@@ -156,11 +155,11 @@
           onkeydown="if(!event.isComposing && event.key==='Enter'){ event.preventDefault(); sendMessage(); }"
         />
 
-        <!-- 꾹 눌러서 음성 입력 버튼 -->
+        <!-- 음성 입력 버튼 (탭 또는 꾹 누르기) -->
         <button
           type="button"
           id="micHoldBtn"
-          aria-label="꾹 눌러서 음성으로 말하기"
+          aria-label="음성으로 말하기"
           class="mic-btn w-10 h-10 rounded-xl bg-[#F2F2F7] text-[#1C1C1E] flex items-center justify-center shrink-0 transition"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
@@ -313,7 +312,7 @@
     }
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const STORAGE_KEY = 'pp_perfect_program_v4';
+    const STORAGE_KEY = 'pp_perfect_program_v5';
 
     const CURRENCY_META = [
       { code: 'USD', flag: '🇺🇸', name: '미국 달러', unit: 1, aliases: ['달러', '불', '미국', 'usd'] },
@@ -393,94 +392,128 @@
       }, 600);
     }
 
-    // ==================== 꾹 누르기 음성 입력 (Press & Hold Mic) ====================
-    function initHoldMicrophone() {
+    // ==================== 아이폰 호환 음성 입력 (탭 & 꾹 누르기 겸용) ====================
+    let activeRecognition = null;
+    let isListening = false;
+    let voiceCaptured = '';
+
+    function stopVoiceAndSend() {
+      const micBtn = document.getElementById('micHoldBtn');
+      const voiceBanner = document.getElementById('voiceBanner');
+      const inputEl = document.getElementById('userInput');
+
+      isListening = false;
+      micBtn.classList.remove('mic-recording');
+      voiceBanner.classList.add('hidden');
+
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch (e) {}
+      }
+
+      setTimeout(() => {
+        const textToSend = (inputEl.value || voiceCaptured).trim();
+        if (textToSend) {
+          inputEl.value = textToSend;
+          voiceCaptured = '';
+          sendMessage();
+        }
+      }, 250);
+    }
+
+    function initVoiceInput() {
       const micBtn = document.getElementById('micHoldBtn');
       const inputEl = document.getElementById('userInput');
       const voiceBanner = document.getElementById('voiceBanner');
+      const voiceBannerText = document.getElementById('voiceBannerText');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-      let recognition = null;
-      let isHolding = false;
-      let capturedText = '';
+      let pressStartTime = 0;
 
-      if (SpeechRec) {
-        recognition = new SpeechRec();
-        recognition.lang = 'ko-KR';
-        recognition.continuous = true;
-        recognition.interimResults = true;
+      function startListening() {
+        if (isListening) return;
 
-        recognition.onresult = (event) => {
-          let transcript = '';
-          for (let i = 0; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          capturedText = transcript.trim();
-          if (capturedText) {
-            inputEl.value = capturedText;
-          }
-        };
-
-        recognition.onerror = () => {
-          stopHolding(false);
-        };
-
-        recognition.onend = () => {
-          if (isHolding) {
-            try { recognition.start(); } catch (e) {}
-          }
-        };
-      }
-
-      function startHolding(e) {
-        if (e) e.preventDefault();
-        if (isHolding) return;
-        isHolding = true;
-        capturedText = '';
-        micBtn.classList.add('mic-recording');
-        voiceBanner.classList.remove('hidden');
-
-        if (!recognition) {
-          isHolding = false;
-          micBtn.classList.remove('mic-recording');
-          voiceBanner.classList.add('hidden');
-          addPPMessage('현재 환경에서는 브라우저 음성 인식이 지원되지 않습니다. 사파리 앱에서 마이크 권한을 허용해 주세요.');
+        if (!SpeechRec) {
+          inputEl.focus();
+          addPPMessage('이 앱 화면에서는 웹 음성 인식이 지원되지 않습니다. 아래 입력창을 누른 뒤 아이폰 키보드 오른쪽 아래 마이크(받아쓰기) 버튼을 눌러 말씀해 주세요.');
           return;
         }
 
         try {
-          recognition.start();
-        } catch (err) {}
-      }
+          const rec = new SpeechRec();
+          rec.lang = 'ko-KR';
+          rec.continuous = false; // iOS Safari 필수 설정
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
 
-      function stopHolding(shouldSend = true) {
-        if (!isHolding) return;
-        isHolding = false;
-        micBtn.classList.remove('mic-recording');
-        voiceBanner.classList.add('hidden');
+          activeRecognition = rec;
+          isListening = true;
+          voiceCaptured = '';
+          micBtn.classList.add('mic-recording');
+          voiceBannerText.textContent = '듣고 있습니다... 말씀하세요';
+          voiceBanner.classList.remove('hidden');
 
-        if (recognition) {
-          try { recognition.stop(); } catch (e) {}
-        }
-
-        if (shouldSend) {
-          setTimeout(() => {
-            const finalVal = (inputEl.value || capturedText).trim();
-            if (finalVal) {
-              inputEl.value = finalVal;
-              sendMessage();
+          rec.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
             }
-          }, 260);
+            voiceCaptured = transcript.trim();
+            if (voiceCaptured) {
+              inputEl.value = voiceCaptured;
+              voiceBannerText.textContent = `인식됨: ${voiceCaptured}`;
+            }
+          };
+
+          rec.onerror = (event) => {
+            isListening = false;
+            micBtn.classList.remove('mic-recording');
+            voiceBanner.classList.add('hidden');
+
+            if (event.error === 'no-speech') {
+              return;
+            }
+            inputEl.focus();
+            addPPMessage('아이폰 홈 화면 앱에서는 Apple 보안 정책상 웹 마이크가 제한될 수 있습니다. 입력창을 누르고 키보드 오른쪽 아래 기본 마이크(받아쓰기) 버튼을 누르시면 바로 음성 입력이 가능합니다!');
+          };
+
+          rec.onend = () => {
+            if (isListening) {
+              stopVoiceAndSend();
+            }
+          };
+
+          rec.start();
+        } catch (err) {
+          isListening = false;
+          micBtn.classList.remove('mic-recording');
+          voiceBanner.classList.add('hidden');
+          inputEl.focus();
         }
       }
 
-      micBtn.addEventListener('touchstart', startHolding, { passive: false });
-      micBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopHolding(true); });
-      micBtn.addEventListener('touchcancel', () => stopHolding(false));
+      micBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        pressStartTime = Date.now();
+        if (!isListening) {
+          startListening();
+        } else {
+          stopVoiceAndSend();
+        }
+      }, { passive: false });
 
-      micBtn.addEventListener('mousedown', startHolding);
-      window.addEventListener('mouseup', () => {
-        if (isHolding) stopHolding(true);
+      micBtn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        const heldMs = Date.now() - pressStartTime;
+        // 0.6초 이상 꾹 눌렀다 뗀 경우 즉시 전송, 짧게 탭한 경우 말 끝날 때까지 대기
+        if (heldMs > 600 && isListening) {
+          stopVoiceAndSend();
+        }
+      });
+
+      micBtn.addEventListener('click', (e) => {
+        if (e.detail === 0) return;
+        if (!isListening) startListening();
+        else stopVoiceAndSend();
       });
     }
 
@@ -528,12 +561,7 @@
         grid.innerHTML = CURRENCY_META.map(c => {
           const val = getKrwPerUnit(c.code, c.unit);
           const disp = val ? `${val >= 100 ? Math.round(val).toLocaleString() : val.toFixed(1)}원` : '-';
-          return `
-            <div class="bg-[#F2F2F7] rounded-xl px-3 py-2 flex items-center justify-between">
-              <span class="font-medium text-[#1C1C1E]">${c.flag} ${c.code}${c.unit > 1 ? `(${c.unit})` : ''}</span>
-              <span class="font-bold text-[#1C1C1E]">${disp}</span>
-            </div>
-          `;
+          return `<div class="bg-[#F2F2F7] rounded-xl px-3 py-2 flex items-center justify-between"><span class="font-medium text-[#1C1C1E]">${c.flag} ${c.code}${c.unit > 1 ? `(${c.unit})` : ''}</span><span class="font-bold text-[#1C1C1E]">${disp}</span></div>`;
         }).join('');
       }
       recalcFxWidget();
@@ -639,16 +667,7 @@
         const min1 = Math.round(w.daily.temperature_2m_min[1]);
         const info1 = decodeWmoWeather(w.daily.weather_code[1]);
 
-        consoleBody.innerHTML = `
-          <div class="flex items-center justify-between pb-2.5 border-b border-[#E5E5EA]">
-            <div>
-              <p class="text-[22px] font-bold text-[#1C1C1E]">${info.icon} ${temp}°C <span class="text-[13px] font-medium text-[#8E8E93]">(체감 ${Math.round(cur.apparent_temperature)}°C)</span></p>
-              <p class="text-[12px] text-[#636366] mt-0.5">${info.text} · 최고 ${max0}° / 최저 ${min0}° · 강수확률 ${rain0}%</p>
-            </div>
-          </div>
-          <p class="text-[12px] text-[#1C1C1E] pt-2">💡 ${info.tip}</p>
-          <p class="text-[12px] text-[#8E8E93] pt-1">내일 예보: ${info1.icon} ${info1.text} (${min1}° ~ ${max1}°)</p>
-        `;
+        consoleBody.innerHTML = `<div class="flex items-center justify-between pb-2.5 border-b border-[#E5E5EA]"><div><p class="text-[22px] font-bold text-[#1C1C1E]">${info.icon} ${temp}°C <span class="text-[13px] font-medium text-[#8E8E93]">(체감 ${Math.round(cur.apparent_temperature)}°C)</span></p><p class="text-[12px] text-[#636366] mt-0.5">${info.text} · 최고 ${max0}° / 최저 ${min0}° · 강수확률 ${rain0}%</p></div></div><p class="text-[12px] text-[#1C1C1E] pt-2">💡 ${info.tip}</p><p class="text-[12px] text-[#8E8E93] pt-1">내일 예보: ${info1.icon} ${info1.text} (${min1}° ~ ${max1}°)</p>`;
       }
     }
 
@@ -967,16 +986,16 @@
         return '저는 PP — Perfect Program입니다. 세상의 모든 복잡한 문제를 명쾌하게 풀어주는 당신만의 유쾌한 개인 AI 비서죠.';
       }
 
-      // 12. 일반 대화 자연스러운 AI 응대 (기계적 명령어 안내 제거)
+      // 12. 일반 대화 자연스러운 AI 응대
       return pickRandom([
-        `흥미로운 이야기네요! 좀 더 자세히 들려주실래요?`,
-        `그렇군요. 그 부분에 대해 함께 고민해 볼까요, 아니면 결정이 필요한 부분이 있나요?`,
-        `확실히 생각해 볼 만한 포인트네요. 제가 도와드릴 수 있는 부분이 있다면 편하게 말씀해 주세요!`
+        '흥미로운 이야기네요! 좀 더 자세히 들려주실래요?',
+        '그렇군요. 그 부분에 대해 함께 고민해 볼까요, 아니면 결정이 필요한 부분이 있나요?',
+        '확실히 생각해 볼 만한 포인트네요. 제가 도와드릴 수 있는 부분이 있다면 편하게 말씀해 주세요!'
       ]);
     }
 
     function addPPMessage(text) {
-      state.messages.push({ sender: 'pp', text });
+      state.messages.push({ sender: 'pp', text: text.trim() });
       if (state.messages.length > 40) state.messages = state.messages.slice(-40);
       save();
       renderChat();
@@ -1020,7 +1039,7 @@
       renderChat();
 
       const reply = await generatePPResponse(raw);
-      state.messages.push({ sender: 'pp', text: reply });
+      state.messages.push({ sender: 'pp', text: reply.trim() });
       if (state.messages.length > 40) state.messages = state.messages.slice(-40);
       save();
       renderChat();
@@ -1029,35 +1048,11 @@
     function renderChat() {
       const box = document.getElementById('chatStream');
       box.innerHTML = state.messages.map((m, idx) => {
+        const cleanBody = (m.text || '').trim();
         if (m.sender === 'user') {
-          return `
-            <div class="flex justify-end msg-in">
-              <div class="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[#1C1C1E] text-white text-[14px] leading-relaxed whitespace-pre-line">
-                ${m.text}
-              </div>
-            </div>
-          `;
+          return `<div class="flex justify-end msg-in"><div class="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[#1C1C1E] text-white text-[14px] leading-relaxed whitespace-pre-line">${cleanBody}</div></div>`;
         }
-        return `
-          <div class="flex items-start gap-2.5 msg-in">
-            <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5">
-              <svg viewBox="0 0 64 64" class="w-4 h-4">
-                <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/>
-                <circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/>
-                <circle cx="39.5" cy="27.5" r="3" fill="#FFFFFF"/>
-                <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="max-w-[82%] flex flex-col gap-1">
-              <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#1C1C1E] text-[14px] leading-relaxed whitespace-pre-line">
-                ${m.text}
-              </div>
-              <button type="button" onclick="copyText(${idx}, this)" class="self-end text-[11px] text-[#8E8E93] hover:text-[#1C1C1E] px-1">
-                복사
-              </button>
-            </div>
-          </div>
-        `;
+        return `<div class="flex items-start gap-2.5 msg-in"><div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5"><svg viewBox="0 0 64 64" class="w-4 h-4"><circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/><circle cx="39.5" cy="27.5" r="3" fill="#FFFFFF"/><path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></div><div class="max-w-[82%] flex flex-col gap-1"><div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#1C1C1E] text-[14px] leading-relaxed whitespace-pre-line">${cleanBody}</div><button type="button" onclick="copyText(${idx}, this)" class="self-end text-[11px] text-[#8E8E93] hover:text-[#1C1C1E] px-1">복사</button></div></div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
@@ -1075,22 +1070,14 @@
         listEl.innerHTML = `<p class="text-[13px] text-[#8E8E93] py-3 text-center">저장된 기억이 없습니다.</p>`;
         return;
       }
-      listEl.innerHTML = state.memos.map(m => `
-        <div class="p-3 rounded-xl bg-[#F2F2F7] flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[13px] font-medium text-[#1C1C1E] break-words">${m.text}</p>
-            <p class="text-[11px] text-[#8E8E93] mt-0.5">${m.time}</p>
-          </div>
-          <button type="button" onclick="deleteMemo(${m.id})" class="text-[12px] text-[#8E8E93] hover:text-[#FF3B30] shrink-0">삭제</button>
-        </div>
-      `).join('');
+      listEl.innerHTML = state.memos.map(m => `<div class="p-3 rounded-xl bg-[#F2F2F7] flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] font-medium text-[#1C1C1E] break-words">${m.text}</p><p class="text-[11px] text-[#8E8E93] mt-0.5">${m.time}</p></div><button type="button" onclick="deleteMemo(${m.id})" class="text-[12px] text-[#8E8E93] hover:text-[#FF3B30] shrink-0">삭제</button></div>`).join('');
     }
 
     function openNotifySheet() { document.getElementById('notifySheet').classList.remove('hidden'); }
     function closeNotifySheet() { document.getElementById('notifySheet').classList.add('hidden'); }
 
     // 초기화 실행
-    initHoldMicrophone();
+    initVoiceInput();
     setTab(state.tab || 'chat');
     fetchExchangeRates();
     detectUserLocation(false);
