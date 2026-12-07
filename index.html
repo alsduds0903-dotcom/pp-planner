@@ -13,13 +13,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", sans-serif;
       -webkit-tap-highlight-color: transparent;
       letter-spacing: -0.015em;
     }
     body {
       background-color: #FFFFFF;
-      color: #1F1F1F;
+      color: #1C1C1E;
       margin: 0;
       overflow: hidden;
     }
@@ -32,53 +32,37 @@
       padding-top: max(env(safe-area-inset-top), 18px);
       padding-bottom: max(env(safe-area-inset-bottom), 18px);
     }
-    .gemini-gradient-text {
-      background: linear-gradient(120deg, #1F1F1F 0%, #3B82F6 52%, #8B5CF6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .gemini-ring {
-      background: linear-gradient(135deg, #E8F0FE 0%, #F3E8FF 100%);
-    }
-    .soft-surface {
-      background-color: #F8FAFD;
-      border: 1px solid #EDF2F7;
+    .mono-surface {
+      background-color: #F5F5F7;
+      border: 1px solid #E5E5EA;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes msgSlide {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .msg-in { animation: msgSlide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-
-    @keyframes pulseDot {
-      0%, 80%, 100% { transform: scale(0.75); opacity: 0.4; }
-      40% { transform: scale(1.1); opacity: 1; }
-    }
-    .typing-dot:nth-child(1) { animation: pulseDot 1.2s infinite ease-in-out 0s; }
-    .typing-dot:nth-child(2) { animation: pulseDot 1.2s infinite ease-in-out 0.2s; }
-    .typing-dot:nth-child(3) { animation: pulseDot 1.2s infinite ease-in-out 0.4s; }
+    .msg-in { animation: msgSlide 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
   </style>
 </head>
 <body class="flex justify-center bg-white">
 
   <div class="app-shell w-full max-w-md px-4 flex flex-col gap-2">
 
-    <!-- 제미나이 스타일 미니멀 상단 헤더 -->
+    <!-- 미니멀 상단 헤더: 작대기 두 개(=) + PP 스마일 + 새 대화 / AI 두뇌 / 알림 -->
     <header class="flex items-center justify-between shrink-0 py-1">
       <div class="flex items-center gap-2 min-w-0">
         <!-- 작대기 두 개(=) 사이드바 메뉴 -->
-        <button type="button" onclick="openHistoryDrawer()" aria-label="대화 기록 열기" class="w-9 h-9 rounded-full hover:bg-[#F0F4F9] active:bg-[#E2E8F0] flex items-center justify-center text-[#444746] transition shrink-0">
+        <button type="button" onclick="openHistoryDrawer()" aria-label="대화 기록 열기" class="w-9 h-9 rounded-full hover:bg-[#F5F5F7] active:bg-[#E5E5EA] flex items-center justify-center text-[#1C1C1E] transition shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="4" y1="9" x2="20" y2="9" />
             <line x1="4" y1="15" x2="20" y2="15" />
           </svg>
         </button>
 
-        <!-- PP 브랜드 타이틀 & 상태 -->
+        <!-- PP 브랜드 스마일 아이콘 & 타이틀 -->
         <div onclick="winkLogo()" class="flex items-center gap-2 cursor-pointer select-none">
-          <div class="w-7 h-7 rounded-full bg-[#1F1F1F] flex items-center justify-center shadow-2xs shrink-0">
+          <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0">
             <svg id="ppLogoSvg" viewBox="0 0 64 64" class="w-4 h-4">
               <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
               <circle cx="24.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
@@ -87,26 +71,26 @@
             </svg>
           </div>
           <div class="flex items-baseline gap-1.5">
-            <span class="text-[19px] font-semibold text-[#1F1F1F] tracking-tight">PP</span>
-            <span id="systemClock" class="text-[11px] font-medium text-[#747775]">온라인</span>
+            <span class="text-[19px] font-bold text-[#1C1C1E] tracking-tight">PP</span>
+            <span id="systemClock" class="text-[11px] font-medium text-[#8E8E93]">온라인</span>
           </div>
         </div>
       </div>
 
-      <!-- 우측 세련된 액션 필 -->
+      <!-- 우측 흑백 액션 버튼 -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="startNewChat(true)" class="px-3 py-1.5 rounded-full bg-[#F0F4F9] hover:bg-[#E4EBF5] text-[#1F1F1F] text-[12px] font-semibold active:scale-95 transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5 text-[#444746]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+        <button type="button" onclick="startNewChat(true)" class="px-3 py-1.5 rounded-full bg-[#1C1C1E] text-white text-[12px] font-semibold active:scale-95 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <path d="M12 5v14M5 12h14"/>
           </svg>
           <span>새 대화</span>
         </button>
 
-        <button type="button" id="aiBrainHeaderBtn" onclick="openAiBrainSheet()" class="px-2.5 py-1.5 rounded-full bg-[#F8FAFD] border border-[#E2E8F0] text-[11.5px] font-semibold text-[#1F1F1F] active:scale-95 transition flex items-center gap-1.5">
+        <button type="button" id="aiBrainHeaderBtn" onclick="openAiBrainSheet()" class="px-2.5 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[11.5px] font-semibold text-[#1C1C1E] active:scale-95 transition flex items-center gap-1.5">
           <span>AI 두뇌</span>
         </button>
 
-        <button type="button" onclick="openNotifySheet()" aria-label="알림 설정" class="w-8 h-8 rounded-full bg-[#F8FAFD] border border-[#E2E8F0] text-[#444746] flex items-center justify-center active:scale-95 transition">
+        <button type="button" onclick="openNotifySheet()" aria-label="알림 설정" class="w-8 h-8 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[#1C1C1E] flex items-center justify-center active:scale-95 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -115,34 +99,34 @@
       </div>
     </header>
 
-    <!-- 슬림 모드 전환 바: 대화 | 학습 · 도구 -->
-    <div class="flex items-center gap-1 border-b border-[#F0F2F5] pb-1.5 shrink-0">
-      <button type="button" id="tab-chat" onclick="setTab('chat')" class="flex-1 py-1.5 rounded-xl bg-[#F0F4F9] text-[#1F1F1F] text-[12.5px] font-semibold transition">
+    <!-- 슬림 모드 전환 바: AI 대화 | 학습 기억 · 도구 -->
+    <div class="flex items-center gap-1 border-b border-[#E5E5EA]/70 pb-1.5 shrink-0">
+      <button type="button" id="tab-chat" onclick="setTab('chat')" class="flex-1 py-1.5 rounded-xl bg-[#1C1C1E] text-white text-[12.5px] font-semibold transition">
         AI 대화
       </button>
-      <button type="button" id="tab-console" onclick="setTab('console')" class="flex-1 py-1.5 rounded-xl text-[#747775] text-[12.5px] font-medium transition">
+      <button type="button" id="tab-console" onclick="setTab('console')" class="flex-1 py-1.5 rounded-xl text-[#8E8E93] text-[12.5px] font-medium transition">
         학습 기억 · 도구
       </button>
     </div>
 
-    <!-- ==================== [탭 1: 제미나이 스타일 AI 대화 화면] ==================== -->
+    <!-- ==================== [탭 1: 화이트 & 블랙 AI 대화 화면] ==================== -->
     <section id="panel-chat" class="flex-1 flex flex-col min-h-0">
 
-      <!-- 대화 스크롤 영역 (여백이 살아있는 화이트 캔버스) -->
+      <!-- 대화 스크롤 영역 -->
       <div id="chatStream" class="flex-1 overflow-y-auto px-1 py-3 flex flex-col gap-5 no-scrollbar"></div>
 
-      <!-- 하단 플로팅 알약 입력창 (제미나이 시그니처 컴포저) -->
+      <!-- 하단 플로팅 알약 입력창 -->
       <div class="pt-1.5 shrink-0">
-        <div class="bg-[#F0F4F9] rounded-[26px] px-4 py-2 flex items-end gap-2 border border-transparent focus-within:bg-white focus-within:border-[#D3E3FD] focus-within:shadow-md transition-all">
+        <div class="bg-[#F5F5F7] rounded-[26px] px-4 py-2 flex items-end gap-2 border border-[#E5E5EA] focus-within:bg-white focus-within:border-[#1C1C1E] transition-all">
           <textarea
             id="userInput"
             rows="1"
             placeholder="피피에게 물어보기..."
-            class="flex-1 bg-transparent py-1.5 text-[15px] text-[#1F1F1F] placeholder-[#747775] focus:outline-none resize-none max-h-28 leading-snug min-w-0"
+            class="flex-1 bg-transparent py-1.5 text-[15px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none resize-none max-h-28 leading-snug min-w-0"
             oninput="autoResizeTextarea(this)"
             onkeydown="if(!event.isComposing && event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendMessage(); }"
           ></textarea>
-          <button type="button" onclick="sendMessage()" aria-label="전송" class="w-9 h-9 rounded-full bg-[#1F1F1F] hover:bg-[#333333] text-white flex items-center justify-center shrink-0 active:scale-90 transition mb-0.5">
+          <button type="button" onclick="sendMessage()" aria-label="전송" class="w-9 h-9 rounded-full bg-[#1C1C1E] hover:bg-[#3A3A3C] text-white flex items-center justify-center shrink-0 active:scale-90 transition mb-0.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
@@ -151,27 +135,27 @@
       </div>
     </section>
 
-    <!-- ==================== [탭 2: 자가 학습 두뇌 & 실시간 도구 콘솔] ==================== -->
+    <!-- ==================== [탭 2: 자가 학습 기억소 & 실시간 도구] ==================== -->
     <section id="panel-console" class="hidden flex-1 flex-col gap-3.5 overflow-y-auto no-scrollbar py-2">
 
       <!-- 자가 학습 장기 기억소 -->
-      <div class="soft-surface rounded-3xl p-4 flex flex-col gap-3">
+      <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10.5px] font-bold text-[#7C3AED] uppercase tracking-wider">Self-Learning Memory</span>
-            <h2 class="text-[15.5px] font-bold text-[#1F1F1F]">피피 자가 학습 기억소</h2>
+            <span class="text-[10.5px] font-bold text-[#6E6E73] uppercase tracking-wider">Self-Learning Memory</span>
+            <h2 class="text-[15.5px] font-bold text-[#1C1C1E]">피피 자가 학습 기억소</h2>
           </div>
-          <button type="button" onclick="openAiBrainSheet()" class="px-3 py-1.5 rounded-full bg-[#1F1F1F] text-[11px] font-semibold text-white active:scale-95 transition">
+          <button type="button" onclick="openAiBrainSheet()" class="px-3 py-1.5 rounded-full bg-[#1C1C1E] text-[11px] font-semibold text-white active:scale-95 transition">
             AI 두뇌 설정
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-[#EDF2F7] flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-3.5 border border-[#E5E5EA] flex items-center justify-between">
           <div class="min-w-0 pr-2">
-            <p id="brainSummaryTitle" class="text-[13px] font-bold text-[#1F1F1F]">자가 학습 엔진 가동 중</p>
-            <p id="brainSummarySub" class="text-[11.5px] text-[#747775] mt-0.5 leading-snug">대화 속 취향과 일정을 스스로 추출해 기억합니다</p>
+            <p id="brainSummaryTitle" class="text-[13px] font-bold text-[#1C1C1E]">자가 학습 엔진 가동 중</p>
+            <p id="brainSummarySub" class="text-[11.5px] text-[#6E6E73] mt-0.5 leading-snug">대화 속 취향과 일정을 스스로 추출해 기억합니다</p>
           </div>
-          <span id="learnedCountBadge" class="px-2.5 py-1 rounded-full bg-[#F3E8FF] text-[12px] font-bold text-[#7C3AED] shrink-0">0건</span>
+          <span id="learnedCountBadge" class="px-2.5 py-1 rounded-full bg-[#1C1C1E] text-[12px] font-bold text-white shrink-0">0건</span>
         </div>
 
         <div id="topInterestsWrap" class="hidden flex-wrap gap-1.5"></div>
@@ -180,13 +164,13 @@
       </div>
 
       <!-- 실시간 환율 계산기 -->
-      <div class="soft-surface rounded-3xl p-4 flex flex-col gap-3">
+      <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10.5px] font-bold text-[#2563EB] uppercase tracking-wider">Live Currency</span>
-            <h2 class="text-[15.5px] font-bold text-[#1F1F1F]">실시간 환율 계산기</h2>
+            <span class="text-[10.5px] font-bold text-[#6E6E73] uppercase tracking-wider">Live Currency</span>
+            <h2 class="text-[15.5px] font-bold text-[#1C1C1E]">실시간 환율 계산기</h2>
           </div>
-          <button type="button" onclick="refreshAllLiveData(true)" class="px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#1F1F1F] active:scale-95 transition">
+          <button type="button" onclick="refreshAllLiveData(true)" class="px-3 py-1.5 rounded-full bg-white border border-[#E5E5EA] text-[11px] font-semibold text-[#1C1C1E] active:scale-95 transition">
             새로고침
           </button>
         </div>
@@ -198,9 +182,9 @@
             inputmode="decimal"
             value="100"
             oninput="recalcFxWidget()"
-            class="col-span-6 bg-white border border-[#E2E8F0] rounded-2xl px-3.5 py-2.5 text-[15px] font-bold text-[#1F1F1F] focus:outline-none"
+            class="col-span-6 bg-white border border-[#E5E5EA] rounded-2xl px-3.5 py-2.5 text-[15px] font-bold text-[#1C1C1E] focus:outline-none"
           />
-          <select id="fxCurrencySelect" onchange="recalcFxWidget()" class="col-span-6 bg-white border border-[#E2E8F0] rounded-2xl px-2.5 py-2.5 text-[13px] font-semibold text-[#1F1F1F] focus:outline-none">
+          <select id="fxCurrencySelect" onchange="recalcFxWidget()" class="col-span-6 bg-white border border-[#E5E5EA] rounded-2xl px-2.5 py-2.5 text-[13px] font-semibold text-[#1C1C1E] focus:outline-none">
             <option value="USD">🇺🇸 미국 USD (달러)</option>
             <option value="EUR">🇪🇺 유럽 EUR (유로)</option>
             <option value="JPY">🇯🇵 일본 JPY (엔)</option>
@@ -218,53 +202,53 @@
           </select>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-[#EDF2F7] flex flex-col gap-1.5">
+        <div class="bg-white rounded-2xl p-3.5 border border-[#E5E5EA] flex flex-col gap-1.5">
           <div class="flex items-baseline justify-between">
-            <span class="text-[12px] text-[#747775]">외화 → 원화</span>
-            <span id="fxToKrwResult" class="text-[17px] font-bold text-[#1F1F1F]">계산 중...</span>
+            <span class="text-[12px] text-[#6E6E73]">외화 → 원화</span>
+            <span id="fxToKrwResult" class="text-[17px] font-bold text-[#1C1C1E]">계산 중...</span>
           </div>
-          <div class="flex items-baseline justify-between border-t border-[#F1F5F9] pt-1.5">
-            <span class="text-[12px] text-[#747775]">원화 → 외화</span>
-            <span id="krwToFxResult" class="text-[13px] font-semibold text-[#2563EB]">계산 중...</span>
+          <div class="flex items-baseline justify-between border-t border-[#F2F2F7] pt-1.5">
+            <span class="text-[12px] text-[#6E6E73]">원화 → 외화</span>
+            <span id="krwToFxResult" class="text-[13px] font-semibold text-[#1C1C1E]">계산 중...</span>
           </div>
         </div>
 
         <details class="group">
-          <summary class="text-[12px] font-semibold text-[#2563EB] cursor-pointer select-none list-none flex items-center justify-between pt-0.5">
+          <summary class="text-[12px] font-semibold text-[#1C1C1E] cursor-pointer select-none list-none flex items-center justify-between pt-0.5">
             <span>주요 14개국 전체 환율표 펼치기</span>
-            <span class="text-[11px] text-[#747775]" id="fxUpdatedTime">실시간 기준</span>
+            <span class="text-[11px] text-[#8E8E93]" id="fxUpdatedTime">실시간 기준</span>
           </summary>
           <div id="allRatesGrid" class="mt-2.5 grid grid-cols-2 gap-1.5 text-[12px]"></div>
         </details>
       </div>
 
       <!-- 실시간 날씨 -->
-      <div class="soft-surface rounded-3xl p-4 flex flex-col gap-3">
+      <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[10.5px] font-bold text-[#059669] uppercase tracking-wider">Live Weather</span>
-            <h2 id="consoleWeatherHeader" class="text-[15.5px] font-bold text-[#1F1F1F]">현재 위치 날씨</h2>
+            <span class="text-[10.5px] font-bold text-[#6E6E73] uppercase tracking-wider">Live Weather</span>
+            <h2 id="consoleWeatherHeader" class="text-[15.5px] font-bold text-[#1C1C1E]">현재 위치 날씨</h2>
           </div>
-          <button type="button" onclick="detectUserLocation(true)" class="px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#1F1F1F] active:scale-95 transition">
+          <button type="button" onclick="detectUserLocation(true)" class="px-3 py-1.5 rounded-full bg-white border border-[#E5E5EA] text-[11px] font-semibold text-[#1C1C1E] active:scale-95 transition">
             GPS 갱신
           </button>
         </div>
-        <div id="consoleWeatherBody" class="bg-white rounded-2xl p-3.5 border border-[#EDF2F7] text-[13px] text-[#1F1F1F] leading-relaxed">
+        <div id="consoleWeatherBody" class="bg-white rounded-2xl p-3.5 border border-[#E5E5EA] text-[13px] text-[#1C1C1E] leading-relaxed">
           날씨 데이터를 불러오는 중입니다...
         </div>
       </div>
 
       <!-- 타이머 푸시 호출 -->
-      <div class="soft-surface rounded-3xl p-4 flex flex-col gap-2.5">
+      <div class="mono-surface rounded-3xl p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-[13.5px] font-bold text-[#1F1F1F]">피피 타이머 푸시 호출</span>
-          <span id="timerStatus" class="text-[12px] font-medium text-[#747775]">대기 중</span>
+          <span class="text-[13.5px] font-bold text-[#1C1C1E]">피피 타이머 푸시 호출</span>
+          <span id="timerStatus" class="text-[12px] font-medium text-[#8E8E93]">대기 중</span>
         </div>
         <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="startPushTimer(1, '1분 경과! 피피가 호출합니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">1분 뒤</button>
-          <button type="button" onclick="startPushTimer(5, '5분 휴식 종료! 다음 단계로 넘어갈 시간입니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">5분 뒤</button>
-          <button type="button" onclick="startPushTimer(15, '15분 집중 세션이 완료되었습니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">15분 뒤</button>
-          <button type="button" onclick="startPushTimer(30, '30분 경과 브리핑입니다. 현재 진행 상황을 점검하세요.')" class="py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">30분 뒤</button>
+          <button type="button" onclick="startPushTimer(1, '1분 경과! 피피가 호출합니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">1분 뒤</button>
+          <button type="button" onclick="startPushTimer(5, '5분 휴식 종료! 다음 단계로 넘어갈 시간입니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">5분 뒤</button>
+          <button type="button" onclick="startPushTimer(15, '15분 집중 세션이 완료되었습니다.')" class="py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">15분 뒤</button>
+          <button type="button" onclick="startPushTimer(30, '30분 경과 브리핑입니다. 현재 진행 상황을 점검하세요.')" class="py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">30분 뒤</button>
         </div>
       </div>
 
@@ -272,12 +256,12 @@
 
   </div>
 
-  <!-- ==================== [제미나이 스타일 왼쪽 슬라이드 대화 기록 서랍] ==================== -->
+  <!-- ==================== [왼쪽 슬라이드 대화 기록 서랍] ==================== -->
   <div id="historyDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-xs transition-opacity" onclick="if(event.target===this) closeHistoryDrawer()">
-    <aside id="historyDrawerPanel" class="drawer-safe w-[82%] max-w-[315px] h-full bg-[#F8FAFD] rounded-r-3xl shadow-2xl px-4 flex flex-col gap-3 transform -translate-x-full transition-transform duration-200 ease-out">
+    <aside id="historyDrawerPanel" class="drawer-safe w-[82%] max-w-[315px] h-full bg-[#F5F5F7] rounded-r-3xl shadow-2xl px-4 flex flex-col gap-3 transform -translate-x-full transition-transform duration-200 ease-out">
       <div class="flex items-center justify-between px-1">
         <div class="flex items-center gap-2">
-          <div class="w-7 h-7 rounded-full bg-[#1F1F1F] flex items-center justify-center">
+          <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center">
             <svg viewBox="0 0 64 64" class="w-4 h-4">
               <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/>
               <circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/>
@@ -285,33 +269,33 @@
               <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
             </svg>
           </div>
-          <span class="text-[16px] font-bold text-[#1F1F1F]">PP 대화 기록</span>
+          <span class="text-[16px] font-bold text-[#1C1C1E]">PP 대화 기록</span>
         </div>
-        <button type="button" onclick="closeHistoryDrawer()" class="w-8 h-8 rounded-full bg-white border border-[#E2E8F0] text-[#747775] text-xs flex items-center justify-center active:scale-95">✕</button>
+        <button type="button" onclick="closeHistoryDrawer()" class="w-8 h-8 rounded-full bg-white border border-[#E5E5EA] text-[#6E6E73] text-xs flex items-center justify-center active:scale-95">✕</button>
       </div>
 
-      <!-- 제미나이 스타일 알약형 새 대화 버튼 -->
-      <button type="button" onclick="startNewChat(true); closeHistoryDrawer();" class="w-full py-3 px-4 rounded-full bg-white hover:bg-[#F0F4F9] border border-[#E2E8F0] text-[#1F1F1F] text-[14px] font-semibold flex items-center gap-2.5 shadow-2xs active:scale-98 transition">
-        <svg class="w-4 h-4 text-[#444746]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+      <!-- 새 대화 시작하기 버튼 -->
+      <button type="button" onclick="startNewChat(true); closeHistoryDrawer();" class="w-full py-3 px-4 rounded-full bg-[#1C1C1E] text-white text-[14px] font-semibold flex items-center justify-center gap-2 active:scale-98 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M12 5v14M5 12h14"/>
         </svg>
         <span>새 대화</span>
       </button>
 
       <div class="flex items-center justify-between px-1.5 pt-1">
-        <span class="text-[11.5px] font-semibold text-[#747775]">최근 대화</span>
-        <span id="historyTotalCount" class="text-[11px] font-medium text-[#747775]">0개</span>
+        <span class="text-[11.5px] font-semibold text-[#6E6E73]">최근 대화</span>
+        <span id="historyTotalCount" class="text-[11px] font-medium text-[#8E8E93]">0개</span>
       </div>
 
       <!-- 저장된 대화 목록 -->
       <div id="conversationHistoryList" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-1.5"></div>
 
-      <!-- 서랍 하단 빠른 설정 -->
-      <div class="pt-2 border-t border-[#E2E8F0] flex gap-2">
-        <button type="button" onclick="closeHistoryDrawer(); openAiBrainSheet();" class="flex-1 py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">
+      <!-- 서랍 하단 설정 버튼 -->
+      <div class="pt-2 border-t border-[#E5E5EA] flex gap-2">
+        <button type="button" onclick="closeHistoryDrawer(); openAiBrainSheet();" class="flex-1 py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">
           AI 두뇌 설정
         </button>
-        <button type="button" onclick="closeHistoryDrawer(); openNotifySheet();" class="flex-1 py-2.5 rounded-2xl bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#1F1F1F] active:scale-95 transition">
+        <button type="button" onclick="closeHistoryDrawer(); openNotifySheet();" class="flex-1 py-2.5 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] active:scale-95 transition">
           알림 권한
         </button>
       </div>
@@ -323,45 +307,45 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl flex flex-col gap-3.5 max-h-[88dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[11px] font-bold text-[#7C3AED]">FREE GEMINI + SELF-LEARNING</span>
-          <h2 class="text-[19px] font-bold text-[#1F1F1F]">피피 무료 AI 두뇌 연결</h2>
+          <span class="text-[11px] font-bold text-[#6E6E73]">FREE GEMINI + SELF-LEARNING</span>
+          <h2 class="text-[19px] font-bold text-[#1C1C1E]">피피 무료 AI 두뇌 연결</h2>
         </div>
-        <button type="button" onclick="closeAiBrainSheet()" class="w-8 h-8 rounded-full bg-[#F0F4F9] text-[#747775] text-xs flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeAiBrainSheet()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-xs flex items-center justify-center">✕</button>
       </div>
 
-      <div class="bg-[#F8FAFD] border border-[#E2E8F0] rounded-2xl p-3.5 text-[12px] text-[#1F1F1F] leading-relaxed flex flex-col gap-1">
-        <p class="font-bold text-[#2563EB]">100% 무료 발급 방법 (카드 등록 없음)</p>
+      <div class="bg-[#F5F5F7] border border-[#E5E5EA] rounded-2xl p-3.5 text-[12px] text-[#1C1C1E] leading-relaxed flex flex-col gap-1">
+        <p class="font-bold text-[#1C1C1E]">100% 무료 발급 방법 (카드 등록 없음)</p>
         <p>1. 사파리에서 <strong>aistudio.google.com</strong> 접속 후 구글 로그인</p>
         <p>2. 메뉴의 열쇠 아이콘(API keys) → <strong>Create API key</strong> 클릭 후 키 복사</p>
         <p>3. 아래 칸에 붙여넣으면 피피가 실제 제미나이 두뇌로 대화하며 스스로 학습합니다.</p>
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label class="text-[12px] font-semibold text-[#444746]">Google AI Studio 무료 API 키</label>
+        <label class="text-[12px] font-semibold text-[#6E6E73]">Google AI Studio 무료 API 키</label>
         <input
           id="geminiKeyInput"
           type="password"
           placeholder="키를 붙여넣으세요"
-          class="w-full bg-[#F0F4F9] rounded-2xl px-3.5 py-2.5 text-[13px] text-[#1F1F1F] placeholder-[#747775] focus:outline-none"
+          class="w-full bg-[#F5F5F7] rounded-2xl px-3.5 py-2.5 text-[13px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
         />
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <label class="text-[12px] font-semibold text-[#444746]">AI 두뇌 모델 선택 (모두 무료 등급 지원)</label>
-        <select id="geminiModelSelect" class="w-full bg-[#F0F4F9] rounded-2xl px-3 py-2.5 text-[13px] font-semibold text-[#1F1F1F] focus:outline-none">
+        <label class="text-[12px] font-semibold text-[#6E6E73]">AI 두뇌 모델 선택 (모두 무료 등급 지원)</label>
+        <select id="geminiModelSelect" class="w-full bg-[#F5F5F7] rounded-2xl px-3 py-2.5 text-[13px] font-semibold text-[#1C1C1E] focus:outline-none">
           <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (초고속 · 안정적 추천)</option>
           <option value="gemini-3.6-flash">Gemini 3.6 Flash (안정형 표준 모델)</option>
           <option value="gemini-3.8-flash">Gemini 3.8 Flash (최신 고성능 모델)</option>
         </select>
       </div>
 
-      <p id="geminiTestResult" class="text-[12px] font-medium text-[#747775] hidden"></p>
+      <p id="geminiTestResult" class="text-[12px] font-medium text-[#8E8E93] hidden"></p>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="saveAndTestGeminiKey()" class="py-3 rounded-full bg-[#1F1F1F] text-white text-[14px] font-semibold active:opacity-85 transition">
+        <button type="button" onclick="saveAndTestGeminiKey()" class="py-3 rounded-full bg-[#1C1C1E] text-white text-[14px] font-semibold active:opacity-85 transition">
           연결 및 테스트
         </button>
-        <button type="button" onclick="closeAiBrainSheet()" class="py-3 rounded-full bg-[#F0F4F9] text-[#1F1F1F] text-[14px] font-medium">
+        <button type="button" onclick="closeAiBrainSheet()" class="py-3 rounded-full bg-[#F5F5F7] text-[#1C1C1E] text-[14px] font-medium">
           닫기
         </button>
       </div>
@@ -372,19 +356,19 @@
   <div id="notifySheet" class="hidden fixed inset-0 z-50 bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeNotifySheet()">
     <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold text-[#2563EB]">PP — Perfect Program</span>
-        <button type="button" onclick="closeNotifySheet()" class="w-8 h-8 rounded-full bg-[#F0F4F9] text-[#747775] text-xs flex items-center justify-center">✕</button>
+        <span class="text-[11px] font-bold text-[#6E6E73]">PP — Perfect Program</span>
+        <button type="button" onclick="closeNotifySheet()" class="w-8 h-8 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-xs flex items-center justify-center">✕</button>
       </div>
-      <h2 class="text-[20px] font-bold text-[#1F1F1F]">아이폰 시스템 알림 권한</h2>
-      <p class="text-[13px] text-[#747775] mt-1.5 leading-relaxed">
+      <h2 class="text-[20px] font-bold text-[#1C1C1E]">아이폰 시스템 알림 권한</h2>
+      <p class="text-[13px] text-[#6E6E73] mt-1.5 leading-relaxed">
         아이폰 홈 화면에 추가된 <strong>PP 아이콘</strong>으로 실행한 상태에서 아래 버튼을 누르면, 피피가 아이폰 상단 배너와 잠금화면으로 직접 메시지를 보냅니다.
       </p>
 
       <div class="mt-5 flex flex-col gap-2">
-        <button type="button" onclick="requestPushPermission()" class="w-full py-3.5 rounded-full bg-[#1F1F1F] text-white text-[15px] font-semibold active:opacity-85 transition">
+        <button type="button" onclick="requestPushPermission()" class="w-full py-3.5 rounded-full bg-[#1C1C1E] text-white text-[15px] font-semibold active:opacity-85 transition">
           알림 권한 허용 및 테스트 발송
         </button>
-        <button type="button" onclick="closeNotifySheet()" class="w-full py-3 rounded-full bg-[#F0F4F9] text-[#1F1F1F] text-[14px] font-medium">
+        <button type="button" onclick="closeNotifySheet()" class="w-full py-3 rounded-full bg-[#F5F5F7] text-[#1C1C1E] text-[14px] font-medium">
           닫기
         </button>
       </div>
@@ -443,7 +427,6 @@
     let currentChatId = null;
     let currentMessages = [];
 
-    // 기존 저장 데이터 불러오기 (API 키 및 대화 보관함 유지)
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) {
@@ -451,6 +434,17 @@
         if (!Array.isArray(state.conversations)) state.conversations = [];
       }
     } catch (e) {}
+
+    function getSmileySvg(sizeClass = 'w-4 h-4', strokeWidth = '3.8') {
+      return `
+        <svg viewBox="0 0 64 64" class="${sizeClass}">
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="${strokeWidth}"/>
+          <circle cx="24.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+          <circle cx="39.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+          <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
 
     function autoResizeTextarea(el) {
       el.style.height = 'auto';
@@ -498,7 +492,6 @@
       save();
     }
 
-    // 새 대화 시작 (제미나이 스타일 환영 홈 화면으로 시작)
     function startNewChat(animate = false) {
       syncCurrentChatToHistory();
       currentChatId = 'chat_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
@@ -569,7 +562,7 @@
       countEl.textContent = `${state.conversations.length}개`;
 
       if (state.conversations.length === 0) {
-        listEl.innerHTML = `<div class="py-12 text-center text-[13px] text-[#747775] leading-relaxed">아직 저장된 이전 대화가 없습니다.<br/>대화를 나누면 이곳에 자동으로 쌓입니다.</div>`;
+        listEl.innerHTML = `<div class="py-12 text-center text-[13px] text-[#8E8E93] leading-relaxed">아직 저장된 이전 대화가 없습니다.<br/>대화를 나누면 이곳에 자동으로 쌓입니다.</div>`;
         return;
       }
 
@@ -577,12 +570,12 @@
         const isCurrent = c.id === currentChatId && currentMessages.length > 0;
         const userMsgCount = c.messages.filter(m => m.sender === 'user').length;
         return `
-          <div onclick="loadConversation('${c.id}')" class="px-3.5 py-2.5 rounded-2xl cursor-pointer flex items-center justify-between gap-2 transition ${isCurrent ? 'bg-[#D3E3FD] text-[#041E49]' : 'hover:bg-white/90 text-[#1F1F1F]'}">
+          <div onclick="loadConversation('${c.id}')" class="px-3.5 py-2.5 rounded-2xl cursor-pointer flex items-center justify-between gap-2 transition ${isCurrent ? 'bg-[#1C1C1E] text-white' : 'bg-white border border-[#E5E5EA]/70 hover:bg-[#EBEBF0] text-[#1C1C1E]'}">
             <div class="min-w-0 flex-1">
               <p class="text-[13.5px] font-semibold truncate">${escapeHtml(c.title)}</p>
-              <p class="text-[11px] mt-0.5 ${isCurrent ? 'text-[#041E49]/70' : 'text-[#747775]'}">${c.updatedAt} · 질문 ${userMsgCount}회</p>
+              <p class="text-[11px] mt-0.5 ${isCurrent ? 'text-white/70' : 'text-[#8E8E93]'}">${c.updatedAt} · 질문 ${userMsgCount}회</p>
             </div>
-            <button type="button" onclick="deleteConversation('${c.id}', event)" class="px-2 py-1 rounded-full text-[11px] shrink-0 ${isCurrent ? 'text-[#041E49]/70 hover:text-[#041E49]' : 'text-[#747775] hover:text-[#DC2626]'}">
+            <button type="button" onclick="deleteConversation('${c.id}', event)" class="px-2 py-1 rounded-full text-[11px] shrink-0 ${isCurrent ? 'text-white/70 hover:text-white' : 'text-[#8E8E93] hover:text-[#FF3B30]'}">
               삭제
             </button>
           </div>
@@ -596,7 +589,7 @@
       const headerBtn = document.getElementById('aiBrainHeaderBtn');
       if (headerBtn) {
         headerBtn.innerHTML = connected
-          ? `<span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span><span>AI 연결됨</span>`
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span><span>AI 연결됨</span>`
           : `<span>AI 두뇌</span>`;
       }
 
@@ -695,7 +688,7 @@
       return null;
     }
 
-    // ==================== Google Gemini AI 두뇌 연결 (내부 추론 차단 + 토큰 확장) ====================
+    // ==================== Google Gemini AI 두뇌 연결 ====================
     function openAiBrainSheet() {
       document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
       document.getElementById('geminiModelSelect').value = state.geminiModel || 'gemini-3.5-flash-lite';
@@ -713,7 +706,6 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      // 일부 모델에서 thinkingConfig 미지원 시 자동 제거 후 재시도
       if (res.status === 400 && payload.generationConfig?.thinkingConfig) {
         const retryPayload = JSON.parse(JSON.stringify(payload));
         delete retryPayload.generationConfig.thinkingConfig;
@@ -728,11 +720,9 @@
 
     function extractCleanAnswerFromGemini(data) {
       const parts = data?.candidates?.[0]?.content?.parts || [];
-      // thought: true 인 내부 영어 추론 파트를 완전히 제외하고 실제 답변 파트만 결합
       const visibleParts = parts.filter(p => !p.thought && typeof p.text === 'string');
       let text = visibleParts.map(p => p.text).join('\n').trim();
 
-      // 혹시라도 영어 메타 점검 문구가 섞인 경우 방어적으로 제거
       text = text
         .replace(/^Check constraints:[\s\S]*?(?=\n\n|[가-힣])/i, '')
         .replace(/^\*\s*Self-learning tag required\?.*$/gim, '')
@@ -751,13 +741,13 @@
         state.geminiModel = model;
         save();
         statusEl.textContent = 'API 키가 비워져 자체 학습 모드로 전환되었습니다.';
-        statusEl.className = 'text-[12px] font-medium text-[#747775]';
+        statusEl.className = 'text-[12px] font-medium text-[#8E8E93]';
         statusEl.classList.remove('hidden');
         return;
       }
 
       statusEl.textContent = 'Google Gemini AI 두뇌와 연결 테스트 중...';
-      statusEl.className = 'text-[12px] font-semibold text-[#2563EB]';
+      statusEl.className = 'text-[12px] font-semibold text-[#1C1C1E]';
       statusEl.classList.remove('hidden');
 
       try {
@@ -776,16 +766,16 @@
           state.geminiModel = model;
           save();
           statusEl.textContent = '✅ 연결 성공! 이제 피피가 실제 제미나이 두뇌로 대화하며 스스로 학습합니다.';
-          statusEl.className = 'text-[12px] font-semibold text-[#059669]';
+          statusEl.className = 'text-[12px] font-semibold text-[#34C759]';
           winkLogo();
         } else {
           const errMsg = data?.error?.message || '키를 다시 확인해 주세요.';
           statusEl.textContent = `❌ 연결 실패: ${errMsg}`;
-          statusEl.className = 'text-[12px] font-semibold text-[#DC2626]';
+          statusEl.className = 'text-[12px] font-semibold text-[#FF3B30]';
         }
       } catch (e) {
         statusEl.textContent = '❌ 네트워크 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.';
-        statusEl.className = 'text-[12px] font-semibold text-[#DC2626]';
+        statusEl.className = 'text-[12px] font-semibold text-[#FF3B30]';
       }
     }
 
@@ -934,7 +924,7 @@
         grid.innerHTML = CURRENCY_META.map(c => {
           const val = getKrwPerUnit(c.code, c.unit);
           const disp = val ? `${val >= 100 ? Math.round(val).toLocaleString() : val.toFixed(1)}원` : '-';
-          return `<div class="bg-white border border-[#EDF2F7] rounded-xl px-3 py-2 flex items-center justify-between"><span class="font-medium text-[#1F1F1F]">${c.flag} ${c.code}${c.unit > 1 ? `(${c.unit})` : ''}</span><span class="font-bold text-[#1F1F1F]">${disp}</span></div>`;
+          return `<div class="bg-white border border-[#E5E5EA] rounded-xl px-3 py-2 flex items-center justify-between"><span class="font-medium text-[#1C1C1E]">${c.flag} ${c.code}${c.unit > 1 ? `(${c.unit})` : ''}</span><span class="font-bold text-[#1C1C1E]">${disp}</span></div>`;
         }).join('');
       }
       recalcFxWidget();
@@ -1040,7 +1030,7 @@
         const min1 = Math.round(w.daily.temperature_2m_min[1]);
         const info1 = decodeWmoWeather(w.daily.weather_code[1]);
 
-        consoleBody.innerHTML = `<div class="flex items-center justify-between pb-2.5 border-b border-[#F1F5F9]"><div><p class="text-[22px] font-bold text-[#1F1F1F]">${info.icon} ${temp}°C <span class="text-[13px] font-medium text-[#747775]">(체감 ${Math.round(cur.apparent_temperature)}°C)</span></p><p class="text-[12px] text-[#444746] mt-0.5">${info.text} · 최고 ${max0}° / 최저 ${min0}° · 강수확률 ${rain0}%</p></div></div><p class="text-[12px] text-[#1F1F1F] pt-2">💡 ${info.tip}</p><p class="text-[12px] text-[#747775] pt-1">내일 예보: ${info1.icon} ${info1.text} (${min1}° ~ ${max1}°)</p>`;
+        consoleBody.innerHTML = `<div class="flex items-center justify-between pb-2.5 border-b border-[#F2F2F7]"><div><p class="text-[22px] font-bold text-[#1C1C1E]">${info.icon} ${temp}°C <span class="text-[13px] font-medium text-[#8E8E93]">(체감 ${Math.round(cur.apparent_temperature)}°C)</span></p><p class="text-[12px] text-[#6E6E73] mt-0.5">${info.text} · 최고 ${max0}° / 최저 ${min0}° · 강수확률 ${rain0}%</p></div></div><p class="text-[12px] text-[#1C1C1E] pt-2">💡 ${info.tip}</p><p class="text-[12px] text-[#8E8E93] pt-1">내일 예보: ${info1.icon} ${info1.text} (${min1}° ~ ${max1}°)</p>`;
       }
     }
 
@@ -1070,11 +1060,11 @@
         if (key === state.tab) {
           panels[key].classList.remove('hidden');
           panels[key].classList.add('flex');
-          tabs[key].className = 'flex-1 py-1.5 rounded-xl bg-[#F0F4F9] text-[#1F1F1F] text-[12.5px] font-semibold transition';
+          tabs[key].className = 'flex-1 py-1.5 rounded-xl bg-[#1C1C1E] text-white text-[12.5px] font-semibold transition';
         } else {
           panels[key].classList.add('hidden');
           panels[key].classList.remove('flex');
-          tabs[key].className = 'flex-1 py-1.5 rounded-xl text-[#747775] text-[12.5px] font-medium transition';
+          tabs[key].className = 'flex-1 py-1.5 rounded-xl text-[#8E8E93] text-[12.5px] font-medium transition';
         }
       });
 
@@ -1176,7 +1166,7 @@
           return { reply: '아직 학습된 기억이 많지 않아요. 평소에 좋아하시는 음식이나 일정을 말씀해 주시면 제가 스스로 배워갈게요!', learned: null };
         }
         const list = state.learnedFacts.slice(0, 8).map((m, i) => `${i + 1}. ${m.text}`).join('\n');
-        return { reply: `피피가 지금까지 스스로 학습해 기억하고 있는 내용입니다!\n\n${list}`, learned: null };
+        return { reply: `피피가 지금까지 스스로 학습해 기억하고 있는 내용입니다.\n\n${list}`, learned: null };
       }
 
       if (localLearned) {
@@ -1246,13 +1236,13 @@
         const recentFact = state.learnedFacts[0]?.text;
         return recentFact
           ? `안녕하세요! 피피입니다. 제가 기억하고 있는 **"${recentFact}"** 이야기도 언제든 이어서 나눌 수 있어요. 오늘 어떤 도움이 필요하신가요?`
-          : '안녕하세요! 스스로 학습하는 AI 비서 피피입니다. 상단의 **[AI 두뇌]** 버튼에 무료 구글 키를 연결하시면 실제 제미나이 두뇌로 대화할 수 있어요!';
+          : '안녕하세요! 스스로 학습하는 AI 비서 피피입니다. 상단의 **[AI 두뇌]** 버튼에 무료 구글 키를 연결하시면 실제 제미나이 두뇌로 대화할 수 있어요.';
       }
 
       return `"${text}"에 대해 말씀하셨군요! 상단의 **[AI 두뇌]**에 무료 Google AI Studio 키를 연결하시면 어떤 주제든 실제 AI처럼 깊이 있게 대화하고 스스로 학습할 수 있습니다.`;
     }
 
-    // ==================== 메시지 서식 포매팅 (XSS 방지 + 깔끔한 볼드/목록) ====================
+    // ==================== 메시지 서식 포매팅 ====================
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1263,14 +1253,12 @@
 
     function formatRichMessage(rawText) {
       const escaped = escapeHtml((rawText || '').trim());
-      // **강조** -> <strong>강조</strong>
-      const withBold = escaped.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-[#111827]">$1</strong>');
-      // 줄 단위로 깔끔한 문단/불릿 처리
+      const withBold = escaped.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-[#1C1C1E]">$1</strong>');
       return withBold.split('\n').map(line => {
         const trimmed = line.trim();
         if (/^[\*\-•]\s+/.test(trimmed)) {
           const itemBody = trimmed.replace(/^[\*\-•]\s+/, '');
-          return `<div class="flex items-start gap-2 my-0.5"><span class="text-[#3B82F6] font-bold leading-relaxed">•</span><span class="flex-1">${itemBody}</span></div>`;
+          return `<div class="flex items-start gap-2 my-0.5"><span class="text-[#1C1C1E] font-bold leading-relaxed">•</span><span class="flex-1">${itemBody}</span></div>`;
         }
         if (trimmed === '') return '<div class="h-2"></div>';
         return `<div>${line}</div>`;
@@ -1288,7 +1276,7 @@
       if (!msg) return;
       navigator.clipboard?.writeText(msg.text);
       const orig = btn.innerHTML;
-      btn.innerHTML = `<span class="text-[#059669] font-semibold">복사됨</span>`;
+      btn.innerHTML = `<span class="text-[#1C1C1E] font-semibold">복사됨</span>`;
       setTimeout(() => { btn.innerHTML = orig; }, 1300);
     }
 
@@ -1314,17 +1302,13 @@
       const stream = document.getElementById('chatStream');
       const thinkingEl = document.createElement('div');
       thinkingEl.id = 'ppThinkingBubble';
-      thinkingEl.className = 'flex items-start gap-3 msg-in px-1';
+      thinkingEl.className = 'flex items-start gap-3 msg-in px-0.5';
       thinkingEl.innerHTML = `
-        <div class="w-7 h-7 rounded-full gemini-ring flex items-center justify-center shrink-0 mt-0.5">
-          <svg class="w-4 h-4 text-[#4F46E5]" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-          </svg>
+        <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5">
+          ${getSmileySvg('w-4 h-4', '4')}
         </div>
-        <div class="flex items-center gap-1.5 py-2">
-          <span class="w-2 h-2 rounded-full bg-[#4F46E5] typing-dot"></span>
-          <span class="w-2 h-2 rounded-full bg-[#4F46E5] typing-dot"></span>
-          <span class="w-2 h-2 rounded-full bg-[#4F46E5] typing-dot"></span>
+        <div class="px-3.5 py-2 rounded-2xl bg-[#F5F5F7] text-[#8E8E93] text-[13.5px] font-medium">
+          답변을 생각하고 있어요...
         </div>
       `;
       stream.appendChild(thinkingEl);
@@ -1341,38 +1325,36 @@
     function renderChat() {
       const box = document.getElementById('chatStream');
 
-      // 새 대화 상태일 때는 제미나이 스타일 환영 홈 화면 표시
+      // 새 대화 상태: 피피 스마일 로고 중심의 화이트 & 블랙 환영 홈 화면
       if (currentMessages.length === 0) {
         const recentMemory = state.learnedFacts[0]?.text;
         box.innerHTML = `
           <div class="flex-1 flex flex-col justify-between py-4 px-1 msg-in">
             <div class="mt-4">
-              <div class="w-11 h-11 rounded-2xl gemini-ring flex items-center justify-center mb-4">
-                <svg class="w-6 h-6 text-[#4F46E5]" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-                </svg>
+              <div class="w-12 h-12 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mb-4">
+                ${getSmileySvg('w-7 h-7', '3.6')}
               </div>
-              <h2 class="text-[26px] font-bold leading-tight gemini-gradient-text">안녕하세요, 반가워요</h2>
-              <p class="text-[15px] text-[#747775] mt-1.5 leading-relaxed">오늘 어떤 도움이 필요하신가요?</p>
-              ${recentMemory ? `<div class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F8FAFD] border border-[#E2E8F0] text-[11.5px] text-[#444746] max-w-full"><span class="text-[#7C3AED] font-bold shrink-0">🧠 기억 중</span><span class="truncate">${escapeHtml(recentMemory)}</span></div>` : ''}
+              <h2 class="text-[26px] font-bold leading-tight text-[#1C1C1E]">안녕하세요, 피피입니다</h2>
+              <p class="text-[15px] text-[#6E6E73] mt-1.5 leading-relaxed">오늘 어떤 도움이 필요하신가요?</p>
+              ${recentMemory ? `<div class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[11.5px] text-[#1C1C1E] max-w-full"><span class="font-bold shrink-0">기억 중</span><span class="text-[#6E6E73] truncate">${escapeHtml(recentMemory)}</span></div>` : ''}
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 mt-6">
-              <button type="button" onclick="quickAsk('오늘 날씨 자세히 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F8FAFD] hover:bg-[#F0F4F9] border border-[#EDF2F7] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1F1F1F]">오늘 날씨 브리핑</span>
-                <span class="text-[11.5px] text-[#747775]">현재 기온과 주간 예보</span>
+              <button type="button" onclick="quickAsk('오늘 날씨 자세히 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
+                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">오늘 날씨 브리핑</span>
+                <span class="text-[11.5px] text-[#6E6E73]">현재 기온과 주간 예보</span>
               </button>
-              <button type="button" onclick="quickAsk('주요 환율 전체 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F8FAFD] hover:bg-[#F0F4F9] border border-[#EDF2F7] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1F1F1F]">실시간 환율 조회</span>
-                <span class="text-[11.5px] text-[#747775]">달러 · 유로 · 엔화 시세</span>
+              <button type="button" onclick="quickAsk('주요 환율 전체 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
+                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">실시간 환율 조회</span>
+                <span class="text-[11.5px] text-[#6E6E73]">달러 · 유로 · 엔화 시세</span>
               </button>
-              <button type="button" onclick="quickAsk('너가 지금까지 나에 대해 학습한 거 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F8FAFD] hover:bg-[#F0F4F9] border border-[#EDF2F7] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1F1F1F]">학습된 기억 보기</span>
-                <span class="text-[11.5px] text-[#747775]">피피가 배운 나의 취향</span>
+              <button type="button" onclick="quickAsk('너가 지금까지 나에 대해 학습한 거 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
+                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">학습된 기억 보기</span>
+                <span class="text-[11.5px] text-[#6E6E73]">피피가 배운 나의 취향</span>
               </button>
-              <button type="button" onclick="quickAsk('1분 뒤에 물 마시라고 알림 보내줘')" class="text-left p-3.5 rounded-2xl bg-[#F8FAFD] hover:bg-[#F0F4F9] border border-[#EDF2F7] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1F1F1F]">1분 뒤 푸시 알림</span>
-                <span class="text-[11.5px] text-[#747775]">아이폰 배너 타이머 호출</span>
+              <button type="button" onclick="quickAsk('1분 뒤에 물 마시라고 알림 보내줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
+                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">1분 뒤 푸시 알림</span>
+                <span class="text-[11.5px] text-[#6E6E73]">아이폰 배너 타이머 호출</span>
               </button>
             </div>
           </div>
@@ -1380,30 +1362,28 @@
         return;
       }
 
-      // 제미나이 스타일 대화 스레드 (사용자: 우측 연한 알약 말풍선 / AI: 좌측 스파클 + 오픈 캔버스 텍스트)
+      // 화이트 & 블랙 대화 스레드 (사용자: 블랙 말풍선 / 피피: 블랙 스마일 아바타 + 화이트 캔버스 텍스트)
       box.innerHTML = currentMessages.map((m, idx) => {
         if (m.sender === 'user') {
           return `
             <div class="flex justify-end msg-in">
-              <div class="max-w-[80%] px-4 py-2.5 rounded-3xl rounded-br-md bg-[#F0F4F9] text-[#1F1F1F] text-[15px] leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</div>
+              <div class="max-w-[80%] px-4 py-2.5 rounded-3xl rounded-br-md bg-[#1C1C1E] text-white text-[15px] leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</div>
             </div>
           `;
         }
         const learnedPill = m.learned
-          ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3E8FF] text-[#7C3AED] text-[11px] font-semibold mt-2"><span>🧠 학습됨</span><span class="truncate max-w-[210px]">${escapeHtml(m.learned)}</span></div>`
+          ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[#1C1C1E] text-[11px] font-semibold mt-2"><span>기억 저장됨</span><span class="text-[#6E6E73] truncate max-w-[200px]">${escapeHtml(m.learned)}</span></div>`
           : '';
         return `
           <div class="flex items-start gap-3 msg-in px-0.5">
-            <div class="w-7 h-7 rounded-full gemini-ring flex items-center justify-center shrink-0 mt-0.5">
-              <svg class="w-4 h-4 text-[#4F46E5]" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-              </svg>
+            <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5">
+              ${getSmileySvg('w-4 h-4', '4')}
             </div>
             <div class="flex-1 min-w-0 flex flex-col items-start">
-              <div class="text-[15px] text-[#1F1F1F] leading-[1.68] break-words w-full">${formatRichMessage(m.text)}</div>
+              <div class="text-[15px] text-[#1C1C1E] leading-[1.68] break-words w-full">${formatRichMessage(m.text)}</div>
               ${learnedPill}
               <div class="flex items-center gap-2 mt-1.5">
-                <button type="button" onclick="copyText(${idx}, this)" class="px-2 py-1 rounded-full hover:bg-[#F0F4F9] text-[11px] text-[#747775] transition flex items-center gap-1">
+                <button type="button" onclick="copyText(${idx}, this)" class="px-2 py-1 rounded-full hover:bg-[#F5F5F7] text-[11px] text-[#8E8E93] transition flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
@@ -1434,7 +1414,7 @@
         topicsWrap.classList.remove('hidden');
         topicsWrap.classList.add('flex');
         topicsWrap.innerHTML = topTopics.map(([word, cnt]) =>
-          `<span class="px-2.5 py-1 rounded-full bg-[#F3E8FF] text-[#7C3AED] text-[11px] font-semibold">#${escapeHtml(word)} (${cnt})</span>`
+          `<span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E5EA] text-[#1C1C1E] text-[11px] font-semibold">#${escapeHtml(word)} (${cnt})</span>`
         ).join('');
       } else {
         topicsWrap.classList.add('hidden');
@@ -1442,16 +1422,15 @@
 
       const listEl = document.getElementById('learnedList');
       if (state.learnedFacts.length === 0) {
-        listEl.innerHTML = `<p class="text-[13px] text-[#747775] py-3 text-center">아직 스스로 학습한 기억이 없습니다.</p>`;
+        listEl.innerHTML = `<p class="text-[13px] text-[#8E8E93] py-3 text-center">아직 스스로 학습한 기억이 없습니다.</p>`;
         return;
       }
-      listEl.innerHTML = state.learnedFacts.map(m => `<div class="p-3 rounded-2xl bg-white border border-[#EDF2F7] flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] font-medium text-[#1F1F1F] break-words">${escapeHtml(m.text)}</p><p class="text-[11px] text-[#747775] mt-0.5">${m.time}</p></div><button type="button" onclick="deleteLearnedFact(${m.id})" class="text-[12px] text-[#747775] hover:text-[#DC2626] shrink-0">삭제</button></div>`).join('');
+      listEl.innerHTML = state.learnedFacts.map(m => `<div class="p-3 rounded-2xl bg-white border border-[#E5E5EA] flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] font-medium text-[#1C1C1E] break-words">${escapeHtml(m.text)}</p><p class="text-[11px] text-[#8E8E93] mt-0.5">${m.time}</p></div><button type="button" onclick="deleteLearnedFact(${m.id})" class="text-[12px] text-[#8E8E93] hover:text-[#FF3B30] shrink-0">삭제</button></div>`).join('');
     }
 
     function openNotifySheet() { document.getElementById('notifySheet').classList.remove('hidden'); }
     function closeNotifySheet() { document.getElementById('notifySheet').classList.add('hidden'); }
 
-    // 앱 실행 시 항상 제미나이 스타일 새 대화 화면으로 시작
     updateBrainStatusUI();
     state.tab = 'chat';
     startNewChat(false);
