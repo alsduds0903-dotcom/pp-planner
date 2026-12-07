@@ -138,7 +138,7 @@
     <!-- ==================== [탭 2: 자가 학습 기억소 & 실시간 도구] ==================== -->
     <section id="panel-console" class="hidden flex-1 flex-col gap-3.5 overflow-y-auto no-scrollbar py-2">
 
-      <!-- 자가 학습 장기 기억소 -->
+      <!-- 자가 학습 장기 기억소 + 백업·복원 -->
       <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
@@ -157,6 +157,28 @@
           </div>
           <span id="learnedCountBadge" class="px-2.5 py-1 rounded-full bg-[#1C1C1E] text-[12px] font-bold text-white shrink-0">0건</span>
         </div>
+
+        <!-- 기억 백업 저장 및 복원 버튼 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportMemoryBackup()" class="py-2.5 px-3 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>기억 백업 저장</span>
+          </button>
+          <button type="button" onclick="document.getElementById('backupFileInput').click()" class="py-2.5 px-3 rounded-2xl bg-white border border-[#E5E5EA] text-[12px] font-semibold text-[#1C1C1E] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>백업 불러오기</span>
+          </button>
+          <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importMemoryBackup(event)" />
+        </div>
+        <p id="backupStatusMsg" class="hidden text-[11.5px] font-medium text-[#1C1C1E] bg-white border border-[#E5E5EA] rounded-xl px-3 py-2 text-center"></p>
 
         <div id="topInterestsWrap" class="hidden flex-wrap gap-1.5"></div>
 
@@ -465,6 +487,115 @@
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       updateBrainStatusUI();
+    }
+
+    // ==================== 기억 백업 저장 및 복원 기능 ====================
+    function showBackupNotice(msg) {
+      const el = document.getElementById('backupStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4500);
+    }
+
+    function exportMemoryBackup() {
+      syncCurrentChatToHistory();
+      const now = new Date();
+      const dateTag = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      const payload = {
+        app: 'PP — Perfect Program',
+        version: 1,
+        exportedAt: now.toISOString(),
+        learnedFacts: state.learnedFacts || [],
+        topicWeights: state.topicWeights || {},
+        customQA: state.customQA || [],
+        conversations: state.conversations || []
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pp-memory-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      winkLogo();
+      showBackupNotice(`기억 ${state.learnedFacts.length}건 · 대화 ${state.conversations.length}개를 백업 파일로 저장했습니다.`);
+    }
+
+    function importMemoryBackup(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.learnedFacts)) {
+            showBackupNotice('올바른 PP 기억 백업 파일(.json)이 아닙니다.');
+            return;
+          }
+
+          let addedFacts = 0;
+          parsed.learnedFacts.forEach(item => {
+            if (item && item.text) {
+              const exists = state.learnedFacts.some(f => f.text === item.text);
+              if (!exists) {
+                state.learnedFacts.push({
+                  id: item.id || (Date.now() + Math.random()),
+                  text: item.text,
+                  time: item.time || '백업 복원'
+                });
+                addedFacts++;
+              }
+            }
+          });
+
+          if (parsed.topicWeights && typeof parsed.topicWeights === 'object') {
+            Object.entries(parsed.topicWeights).forEach(([k, v]) => {
+              state.topicWeights[k] = Math.max(state.topicWeights[k] || 0, Number(v) || 0);
+            });
+          }
+
+          if (Array.isArray(parsed.customQA)) {
+            parsed.customQA.forEach(qa => {
+              if (qa && qa.q && qa.a && !state.customQA.some(x => x.q === qa.q)) {
+                state.customQA.push({ q: qa.q, a: qa.a });
+              }
+            });
+          }
+
+          let addedChats = 0;
+          if (Array.isArray(parsed.conversations)) {
+            parsed.conversations.forEach(conv => {
+              if (conv && conv.id && Array.isArray(conv.messages)) {
+                const exists = state.conversations.some(c => c.id === conv.id);
+                if (!exists) {
+                  state.conversations.push(conv);
+                  addedChats++;
+                }
+              }
+            });
+          }
+
+          save();
+          renderConsole();
+          winkLogo();
+          showBackupNotice(`복원 완료! 새로운 기억 ${addedFacts}건과 대화 ${addedChats}개를 불러왔습니다.`);
+        } catch (err) {
+          showBackupNotice('백업 파일을 읽는 중 오류가 발생했습니다.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     function syncCurrentChatToHistory() {
@@ -1325,7 +1456,6 @@
     function renderChat() {
       const box = document.getElementById('chatStream');
 
-      // 새 대화 상태: 피피 스마일 로고 중심의 화이트 & 블랙 환영 홈 화면
       if (currentMessages.length === 0) {
         const recentMemory = state.learnedFacts[0]?.text;
         box.innerHTML = `
@@ -1362,7 +1492,6 @@
         return;
       }
 
-      // 화이트 & 블랙 대화 스레드 (사용자: 블랙 말풍선 / 피피: 블랙 스마일 아바타 + 화이트 캔버스 텍스트)
       box.innerHTML = currentMessages.map((m, idx) => {
         if (m.sender === 'user') {
           return `
