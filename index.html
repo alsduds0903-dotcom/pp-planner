@@ -82,8 +82,8 @@
   <div class="app-shell w-full max-w-md px-4 flex flex-col gap-3">
 
     <!-- 상단 헤더: PP & Perfect Program -->
-    <header class="px-1 flex items-center justify-between shrink-0">
-      <div class="flex items-center gap-3">
+    <header class="px-1 flex items-center justify-between shrink-0 gap-1.5">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div onclick="winkLogo()" class="w-10 h-10 rounded-2xl bg-[#1C1C1E] flex items-center justify-center shadow-sm cursor-pointer active:scale-95 transition shrink-0">
           <svg id="ppLogoSvg" viewBox="0 0 64 64" class="w-6 h-6">
             <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
@@ -92,24 +92,24 @@
             <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
           </svg>
         </div>
-        <div>
-          <div class="flex items-baseline gap-2">
-            <h1 class="text-[21px] font-bold text-[#1C1C1E] leading-none">PP</h1>
-            <span class="text-[12px] font-medium text-[#8E8E93] tracking-tight">Perfect Program</span>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5">
+            <h1 class="text-[20px] font-bold text-[#1C1C1E] leading-none">PP</h1>
+            <span id="brainLevelBadge" class="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md bg-[#E5E5EA] text-[#1C1C1E]">Lv.1</span>
           </div>
           <div class="flex items-center gap-1.5 mt-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span>
-            <p id="systemClock" class="text-[11px] font-medium text-[#8E8E93]">AI 비서 온라인</p>
+            <span id="brainStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span>
+            <p id="systemClock" class="text-[11px] font-medium text-[#8E8E93] truncate">AI 비서 온라인</p>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="clearChatHistory()" class="px-2.5 py-1.5 rounded-full ios-glass text-[11px] font-medium text-[#8E8E93] active:opacity-70 transition">
-          대화 비우기
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="aiBrainHeaderBtn" onclick="openAiBrainSheet()" class="px-2.5 py-1.5 rounded-full ios-glass text-[11.5px] font-semibold text-[#1C1C1E] active:opacity-70 transition flex items-center gap-1">
+          <span>🧠 AI 두뇌</span>
         </button>
-        <button type="button" onclick="openNotifySheet()" class="px-3 py-1.5 rounded-full ios-glass text-[12px] font-semibold text-[#007AFF] active:opacity-70 transition">
-          푸시 연결
+        <button type="button" onclick="openNotifySheet()" class="px-2.5 py-1.5 rounded-full ios-glass text-[11.5px] font-semibold text-[#007AFF] active:opacity-70 transition">
+          푸시
         </button>
       </div>
     </header>
@@ -120,7 +120,7 @@
         AI 비서 대화
       </button>
       <button type="button" id="tab-console" onclick="setTab('console')" class="py-1.5 rounded-xl text-[#8E8E93] transition">
-        환율 · 콘솔
+        학습 · 콘솔
       </button>
       <button type="button" id="tab-live" onclick="setTab('live')" class="py-1.5 rounded-xl text-[#8E8E93] transition flex items-center justify-center gap-1">
         <span class="w-1.5 h-1.5 rounded-full bg-[#007AFF]"></span>
@@ -140,20 +140,17 @@
         <button type="button" onclick="quickAsk('주요 환율 전체 알려줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           주요 환율
         </button>
+        <button type="button" onclick="quickAsk('너가 지금까지 나에 대해 학습한 거 알려줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#007AFF] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+          🧠 학습된 기억
+        </button>
         <button type="button" onclick="quickAsk('종합 브리핑 해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           종합 브리핑
         </button>
-        <button type="button" onclick="quickAsk('재미있는 아재개그 하나 해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
-          아재개그
-        </button>
-        <button type="button" onclick="quickAsk('오늘 점심 뭐 먹을지 골라줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
-          메뉴 추천
-        </button>
-        <button type="button" onclick="quickAsk('32평 몇 제곱미터야?')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
-          32평 환산
-        </button>
-        <button type="button" onclick="quickAsk('1분 뒤에 물 마시라고 알림 보내줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#007AFF] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+        <button type="button" onclick="quickAsk('1분 뒤에 물 마시라고 알림 보내줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           1분 뒤 푸시
+        </button>
+        <button type="button" onclick="clearChatHistory()" class="px-3 py-1.5 rounded-full bg-[#F2F2F7] text-[12px] font-medium text-[#8E8E93] shrink-0 active:scale-95 transition">
+          대화 비우기
         </button>
       </div>
 
@@ -161,7 +158,7 @@
         <input
           id="userInput"
           type="text"
-          placeholder="피피에게 아무 말이나 걸어보세요..."
+          placeholder="피피에게 아무 말이나 걸어보세요 (스스로 학습합니다)..."
           class="flex-1 bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 text-[14px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none min-w-0"
           onkeydown="if(!event.isComposing && event.key==='Enter'){ event.preventDefault(); sendMessage(); }"
         />
@@ -171,9 +168,35 @@
       </div>
     </section>
 
-    <!-- ==================== [탭 2: 실시간 환율 계산기 & 비서 콘솔] ==================== -->
+    <!-- ==================== [탭 2: 자가 학습 두뇌 & 실시간 콘솔] ==================== -->
     <section id="panel-console" class="hidden flex-1 flex-col gap-3 overflow-y-auto no-scrollbar pb-2">
 
+      <!-- 자가 학습 두뇌 상태 및 학습된 장기 기억소 -->
+      <div class="ios-card p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-[#AF52DE] uppercase tracking-wider">Self-Learning Memory Graph</span>
+            <h2 class="text-[15px] font-bold text-[#1C1C1E]">피피 자가 학습 장기 기억소</h2>
+          </div>
+          <button type="button" onclick="openAiBrainSheet()" class="px-2.5 py-1 rounded-lg bg-[#1C1C1E] text-[11px] font-semibold text-white active:scale-95 transition">
+            AI 두뇌 설정
+          </button>
+        </div>
+
+        <div class="bg-[#F2F2F7] rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p id="brainSummaryTitle" class="text-[13px] font-bold text-[#1C1C1E]">자가 학습 엔진 가동 중</p>
+            <p id="brainSummarySub" class="text-[11.5px] text-[#636366] mt-0.5">대화를 나누면 취향과 정보를 스스로 기억합니다</p>
+          </div>
+          <span id="learnedCountBadge" class="px-2.5 py-1 rounded-full bg-white text-[12px] font-bold text-[#AF52DE]">0건</span>
+        </div>
+
+        <div id="topInterestsWrap" class="hidden flex-wrap gap-1.5"></div>
+
+        <div id="learnedList" class="flex flex-col gap-2"></div>
+      </div>
+
+      <!-- 실시간 환율 계산기 -->
       <div class="ios-card p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
@@ -223,15 +246,16 @@
           </div>
         </div>
 
-        <details class="group" open>
+        <details class="group">
           <summary class="text-[12px] font-semibold text-[#007AFF] cursor-pointer select-none list-none flex items-center justify-between pt-1">
-            <span>주요 14개국 전체 환율표</span>
+            <span>주요 14개국 전체 환율표 펼치기</span>
             <span class="text-[11px] text-[#8E8E93]" id="fxUpdatedTime">실시간 기준</span>
           </summary>
           <div id="allRatesGrid" class="mt-2.5 grid grid-cols-2 gap-1.5 text-[12px]"></div>
         </details>
       </div>
 
+      <!-- 실시간 날씨 -->
       <div class="ios-card p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
@@ -247,6 +271,7 @@
         </div>
       </div>
 
+      <!-- 타이머 푸시 호출 -->
       <div class="ios-card p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
           <span class="text-[13px] font-semibold text-[#1C1C1E]">피피 타이머 푸시 호출</span>
@@ -260,21 +285,12 @@
         </div>
       </div>
 
-      <div class="ios-card p-4 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[13px] font-semibold text-[#1C1C1E]">피피 기억 저장소</span>
-          <span id="memoCount" class="text-[12px] font-medium text-[#8E8E93]">0건</span>
-        </div>
-        <div id="memoList" class="flex flex-col gap-2"></div>
-      </div>
-
     </section>
 
-    <!-- ==================== [탭 3: PP 라이브 (iOS 내장 음성 확실 출력 + 50+ 대화)] ==================== -->
+    <!-- ==================== [탭 3: PP 라이브] ==================== -->
     <section id="panel-live" class="hidden flex-1 flex-col justify-between gap-3 min-h-0">
 
       <div class="flex-1 ios-card p-5 flex flex-col items-center justify-between relative overflow-hidden">
-        <!-- 상단 라이브 상태 배지 & 목소리 테스트 / 음소거 -->
         <div class="w-full flex items-center justify-between gap-1.5">
           <span id="liveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F2F7] text-[11px] font-semibold text-[#636366]">
             <span id="liveBadgeDot" class="w-2 h-2 rounded-full bg-[#8E8E93]"></span>
@@ -291,7 +307,6 @@
           </div>
         </div>
 
-        <!-- 중앙 라이브 오브 & 실시간 음파 비주얼라이저 -->
         <div class="flex flex-col items-center justify-center my-auto py-2">
           <button type="button" id="liveOrb" onclick="handleOrbTap()" class="w-32 h-32 rounded-full orb-idle flex flex-col items-center justify-center text-white transition-all duration-300 cursor-pointer relative">
             <svg viewBox="0 0 64 64" class="w-12 h-12">
@@ -302,7 +317,6 @@
             </svg>
           </button>
 
-          <!-- 음파 막대 -->
           <div id="liveWaveBars" class="h-7 flex items-center justify-center gap-1.5 mt-3.5">
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
             <span class="w-1 h-1.5 rounded-full bg-[#1C1C1E]/30 transition-all"></span>
@@ -314,13 +328,11 @@
           <p id="liveStateHint" class="text-[12px] font-medium text-[#8E8E93] mt-1 text-center">오브를 누르거나 아래 주제를 탭해 대화를 시작하세요</p>
         </div>
 
-        <!-- 실시간 자막 영역 -->
         <div class="w-full bg-[#F2F2F7] rounded-2xl p-3.5 text-center max-h-36 overflow-y-auto no-scrollbar">
           <p id="liveUserCaption" class="text-[11px] font-medium text-[#8E8E93] mb-1 hidden"></p>
           <p id="liveAiCaption" class="text-[14px] font-medium text-[#1C1C1E] leading-relaxed whitespace-pre-line">안녕하세요! PP 라이브 모드입니다. 무엇이든 편하게 물어보시면 목소리와 자막으로 바로 답해드릴게요!</p>
         </div>
 
-        <!-- 하단 컨트롤 버튼 -->
         <div class="w-full grid grid-cols-2 gap-2 pt-3">
           <button type="button" id="liveSessionBtn" onclick="toggleLiveSession()" class="py-2.5 rounded-xl bg-[#1C1C1E] text-white text-[13px] font-semibold active:scale-95 transition">
             라이브 세션 시작
@@ -331,7 +343,6 @@
         </div>
       </div>
 
-      <!-- 원터치 라이브 주제 칩 -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar shrink-0 py-0.5">
         <button type="button" onclick="triggerLivePrompt('오늘 날씨 브리핑해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           오늘 날씨
@@ -339,18 +350,14 @@
         <button type="button" onclick="triggerLivePrompt('달러랑 유로 환율 알려줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           환율 브리핑
         </button>
-        <button type="button" onclick="triggerLivePrompt('재미있는 아재개그 하나 해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
-          아재개그
+        <button type="button" onclick="triggerLivePrompt('너가 나에 대해 기억하고 있는 거 말해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#007AFF] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
+          학습 기억 확인
         </button>
         <button type="button" onclick="triggerLivePrompt('오늘 기분 좋아지는 한마디 해줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
           응원 한마디
         </button>
-        <button type="button" onclick="triggerLivePrompt('오늘 점심 뭐 먹을지 골라줘')" class="px-3 py-1.5 rounded-full bg-white text-[12px] font-medium text-[#1C1C1E] border border-[#E5E5EA] shrink-0 active:scale-95 transition">
-          메뉴 추천
-        </button>
       </div>
 
-      <!-- 라이브 즉시 대화 입력 바 -->
       <div class="ios-card p-2 flex items-center gap-2 shrink-0">
         <input
           id="liveTextInput"
@@ -366,6 +373,56 @@
 
     </section>
 
+  </div>
+
+  <!-- 무료 Google Gemini AI 두뇌 연결 모달 -->
+  <div id="aiBrainSheet" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeAiBrainSheet()">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl flex flex-col gap-3.5 max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#AF52DE]">FREE GEMINI + SELF-LEARNING</span>
+          <h2 class="text-[19px] font-bold text-[#1C1C1E]">피피 무료 AI 두뇌 연결</h2>
+        </div>
+        <button type="button" onclick="closeAiBrainSheet()" class="w-7 h-7 rounded-full bg-[#F2F2F7] text-[#8E8E93] text-xs flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="bg-[#F2F2F7] rounded-2xl p-3.5 text-[12px] text-[#1C1C1E] leading-relaxed flex flex-col gap-1">
+        <p class="font-bold text-[#007AFF]">100% 무료 발급 방법 (카드 등록 없음)</p>
+        <p>1. 사파리에서 <strong>aistudio.google.com</strong> 접속 후 구글 로그인</p>
+        <p>2. <strong>Get API key → Create API key</strong> 클릭 후 키 복사</p>
+        <p>3. 아래 칸에 붙여넣으면 피피가 실제 제미나이 두뇌로 대화하며 스스로 학습합니다.</p>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[12px] font-semibold text-[#636366]">Google AI Studio 무료 API 키</label>
+        <input
+          id="geminiKeyInput"
+          type="password"
+          placeholder="AIzaSy... (키를 붙여넣으세요)"
+          class="w-full bg-[#F2F2F7] rounded-xl px-3.5 py-2.5 text-[13px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-[12px] font-semibold text-[#636366]">AI 두뇌 모델 선택 (모두 무료 등급 지원)</label>
+        <select id="geminiModelSelect" class="w-full bg-[#F2F2F7] rounded-xl px-3 py-2.5 text-[13px] font-semibold text-[#1C1C1E] focus:outline-none">
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash (가장 똑똑한 기본 모델)</option>
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (초고속 응답)</option>
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash (안정형 표준 모델)</option>
+        </select>
+      </div>
+
+      <p id="geminiTestResult" class="text-[12px] font-medium text-[#8E8E93] hidden"></p>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="saveAndTestGeminiKey()" class="py-3 rounded-2xl bg-[#1C1C1E] text-white text-[14px] font-semibold active:opacity-85 transition">
+          연결 및 테스트
+        </button>
+        <button type="button" onclick="closeAiBrainSheet()" class="py-3 rounded-2xl bg-[#F2F2F7] text-[#1C1C1E] text-[14px] font-medium">
+          닫기
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- 아이폰 시스템 알림 권한 연결 모달 -->
@@ -400,7 +457,7 @@
     }
 
     const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-    const STORAGE_KEY = 'pp_perfect_program_v11';
+    const STORAGE_KEY = 'pp_perfect_program_v12';
 
     const CURRENCY_META = [
       { code: 'USD', flag: '🇺🇸', name: '미국 달러', unit: 1, aliases: ['달러', '불', '미국', 'usd'] },
@@ -430,26 +487,64 @@
 
     let state = {
       tab: 'chat',
+      geminiApiKey: '',
+      geminiModel: 'gemini-3.8-flash',
       lastTopic: '',
       wordChainLast: '',
-      memos: [
-        { id: 1, text: 'PP(Perfect Program) 온라인 가동 시작', time: '시스템 기본 기록' }
+      learnedFacts: [
+        { id: 1, text: 'PP(Perfect Program)는 대화를 통해 스스로 학습하는 개인 AI 비서다.', time: '기본 지식' }
       ],
+      topicWeights: {},
+      customQA: [],
       messages: [
         {
           sender: 'pp',
-          text: '반갑습니다! 완벽한 프로그램, 피피(PP)입니다.\n날씨·환율·단위 계산부터 아재개그, 메뉴 추천, 고민 상담, 끝말잇기까지 무엇이든 말 걸어보세요!'
+          text: '반갑습니다! 스스로 학습하는 AI 비서 피피(PP)입니다.\n상단의 [🧠 AI 두뇌] 버튼에 무료 Google AI Studio 키를 연결하면 진짜 제미나이 두뇌로 대화하며 당신의 취향과 일상을 스스로 배워갑니다!'
         }
       ]
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && Array.isArray(saved.messages)) state = { ...state, ...saved };
+      if (saved && Array.isArray(saved.messages)) {
+        state = { ...state, ...saved };
+      } else {
+        const old = JSON.parse(localStorage.getItem('pp_perfect_program_v11'));
+        if (old && Array.isArray(old.memos)) {
+          state.learnedFacts = old.memos.map(m => ({ id: m.id, text: m.text, time: m.time }));
+        }
+      }
     } catch (e) {}
 
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateBrainStatusUI();
+    }
+
+    function updateBrainStatusUI() {
+      const connected = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
+      const level = Math.max(1, Math.floor((state.learnedFacts.length + Object.keys(state.topicWeights).length) / 3) + 1);
+
+      const lvBadge = document.getElementById('brainLevelBadge');
+      if (lvBadge) lvBadge.textContent = `Lv.${level}`;
+
+      const headerBtn = document.getElementById('aiBrainHeaderBtn');
+      if (headerBtn) {
+        headerBtn.innerHTML = connected
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span><span>AI 연결됨</span>`
+          : `<span>🧠 AI 두뇌</span>`;
+      }
+
+      const sumTitle = document.getElementById('brainSummaryTitle');
+      const sumSub = document.getElementById('brainSummarySub');
+      if (sumTitle && sumSub) {
+        sumTitle.textContent = connected
+          ? `Google Gemini (${state.geminiModel}) 연결됨 · Lv.${level}`
+          : `자체 학습 알고리즘 모드 · Lv.${level}`;
+        sumSub.textContent = connected
+          ? '실제 AI 두뇌로 대화하며 새로운 정보를 자동으로 장기 기억소에 적립합니다.'
+          : '상단 [AI 두뇌]에서 무료 Google 키를 연결하면 실제 제미나이 지능이 활성화됩니다.';
+      }
     }
 
     function updateClock() {
@@ -480,6 +575,229 @@
           <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
         `;
       }, 600);
+    }
+
+    // ==================== 자가 학습 엔진 (기억 적립 + 관심사 가중치 학습) ====================
+    function addLearnedFact(factText) {
+      const clean = factText.replace(/^["'「]+|["'」]+$/g, '').trim();
+      if (!clean || clean.length < 2) return null;
+
+      const isDup = state.learnedFacts.some(f => f.text === clean || (f.text.includes(clean) && clean.length > 5));
+      if (isDup) return null;
+
+      const now = new Date();
+      const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.learnedFacts.unshift({ id: Date.now() + Math.random(), text: clean, time: timeStr });
+      if (state.learnedFacts.length > 60) state.learnedFacts = state.learnedFacts.slice(0, 60);
+      save();
+      return clean;
+    }
+
+    function updateTopicWeights(userText) {
+      const stopWords = new Set(['오늘', '내일', '지금', '진짜', '너무', '정말', '조금', '그냥', '이거', '저거', '그거', '알려줘', '해줘', '뭐야', '어때', '있어', '없어', '피피', '피피야']);
+      const tokens = userText.match(/[가-힣]{2,8}/g) || [];
+      tokens.forEach(tok => {
+        if (!stopWords.has(tok)) {
+          state.topicWeights[tok] = (state.topicWeights[tok] || 0) + 1;
+        }
+      });
+    }
+
+    function extractSelfLearningFromText(userText) {
+      updateTopicWeights(userText);
+
+      // 명시적 Q&A 교육: "A라고 하면 B라고 대답해"
+      const teachMatch = userText.match(/(.+?)(?:이라고|라고)\s*(?:하면|물으면|말하면)\s*(.+?)(?:이라고|라고)\s*(?:대답해|답해|말해)/);
+      if (teachMatch) {
+        const q = teachMatch[1].trim();
+        const a = teachMatch[2].trim();
+        state.customQA.unshift({ q, a });
+        const learned = addLearnedFact(`"${q}"라고 물으면 "${a}"라고 대답하기`);
+        return learned;
+      }
+
+      // 명시적 기억 요청
+      if (/^(메모|기억|기록)\s*[:：]/.test(userText) || /(기억해\s*줘|메모해\s*줘|기록해\s*줘|잊지\s*마)$/.test(userText)) {
+        const cleanMemo = userText
+          .replace(/^(메모|기억|기록)\s*[:：]\s*/, '')
+          .replace(/(라고)?\s*(기억해\s*줘|메모해\s*줘|기록해\s*줘|잊지\s*마)$/, '')
+          .trim();
+        return addLearnedFact(cleanMemo);
+      }
+
+      // 자연어 대화 속 자기소개·취향·습관·일정 자동 포착
+      const autoPatterns = [
+        /(?:나는|난|저는|전)\s+(.{2,35}?(?:좋아해|싫어해|먹어|마셔|운동해|다녀|살아|태어났어|생일이야))/,
+        /(?:내|제)\s+(?:이름은|생일은|취미는|목표는|아들은|딸은|남편은|아내는|차는)\s+(.{2,35})/,
+        /(?:앞으로|이제)\s+(.{2,35}?(?:불러줘|해줘|할게|할래|예정이야))/
+      ];
+      for (const pat of autoPatterns) {
+        const m = userText.match(pat);
+        if (m) {
+          return addLearnedFact(m[0]);
+        }
+      }
+      return null;
+    }
+
+    // ==================== Google Gemini AI 두뇌 연결 ====================
+    function openAiBrainSheet() {
+      document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
+      document.getElementById('geminiModelSelect').value = state.geminiModel || 'gemini-3.8-flash';
+      document.getElementById('geminiTestResult').classList.add('hidden');
+      document.getElementById('aiBrainSheet').classList.remove('hidden');
+    }
+
+    function closeAiBrainSheet() {
+      document.getElementById('aiBrainSheet').classList.add('hidden');
+    }
+
+    async function saveAndTestGeminiKey() {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const model = document.getElementById('geminiModelSelect').value || 'gemini-3.8-flash';
+      const statusEl = document.getElementById('geminiTestResult');
+
+      if (!key) {
+        state.geminiApiKey = '';
+        state.geminiModel = model;
+        save();
+        statusEl.textContent = 'API 키가 비워져 자체 학습 모드로 전환되었습니다.';
+        statusEl.className = 'text-[12px] font-medium text-[#8E8E93]';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      statusEl.textContent = 'Google Gemini AI 두뇌와 연결 테스트 중...';
+      statusEl.className = 'text-[12px] font-semibold text-[#007AFF]';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: '연결 테스트입니다. "피피 AI 두뇌 연결 완료!"라고 한 줄로 답해주세요.' }] }]
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          state.geminiApiKey = key;
+          state.geminiModel = model;
+          save();
+          statusEl.textContent = '✅ 연결 성공! 이제 피피가 실제 제미나이 두뇌로 대화하며 스스로 학습합니다.';
+          statusEl.className = 'text-[12px] font-semibold text-[#34C759]';
+          winkLogo();
+        } else {
+          const errMsg = data?.error?.message || '키를 다시 확인해 주세요.';
+          statusEl.textContent = `❌ 연결 실패: ${errMsg}`;
+          statusEl.className = 'text-[12px] font-semibold text-[#FF3B30]';
+        }
+      } catch (e) {
+        statusEl.textContent = '❌ 네트워크 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.';
+        statusEl.className = 'text-[12px] font-semibold text-[#FF3B30]';
+      }
+    }
+
+    function buildGeminiContents(historyMessages, currentUserText) {
+      const merged = [];
+      const recent = historyMessages.slice(-12);
+      for (const m of recent) {
+        const role = m.sender === 'user' ? 'user' : 'model';
+        const txt = (m.text || '').trim();
+        if (!txt) continue;
+        if (merged.length === 0 && role === 'model') continue;
+        if (merged.length > 0 && merged[merged.length - 1].role === role) {
+          merged[merged.length - 1].parts[0].text += '\n' + txt;
+        } else {
+          merged.push({ role, parts: [{ text: txt }] });
+        }
+      }
+      if (merged.length > 0 && merged[merged.length - 1].role === 'user') {
+        merged[merged.length - 1].parts[0].text = currentUserText;
+      } else {
+        merged.push({ role: 'user', parts: [{ text: currentUserText }] });
+      }
+      return merged;
+    }
+
+    async function callGeminiBrain(userText) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      if (!apiKey) return null;
+
+      const now = new Date();
+      const timeInfo = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${DAY_NAMES[now.getDay()]}요일) ${now.getHours()}시 ${now.getMinutes()}분`;
+
+      const weatherInfo = liveData.weather
+        ? `${liveData.locName} 현재 ${Math.round(liveData.weather.current.temperature_2m)}°C (${decodeWmoWeather(liveData.weather.current.weather_code).text}), 최고 ${Math.round(liveData.weather.daily.temperature_2m_max[0])}°C / 최저 ${Math.round(liveData.weather.daily.temperature_2m_min[0])}°C`
+        : '날씨 정보 동기화 대기 중';
+
+      const usd = getKrwPerUnit('USD', 1);
+      const eur = getKrwPerUnit('EUR', 1);
+      const jpy = getKrwPerUnit('JPY', 100);
+      const fxInfo = (usd && eur && jpy)
+        ? `USD 1달러=${Math.round(usd).toLocaleString()}원, EUR 1유로=${Math.round(eur).toLocaleString()}원, JPY 100엔=${Math.round(jpy).toLocaleString()}원`
+        : '환율 정보 동기화 대기 중';
+
+      const learnedListText = state.learnedFacts.length > 0
+        ? state.learnedFacts.slice(0, 25).map((f, i) => `${i + 1}. ${f.text}`).join('\n')
+        : '아직 학습된 개인 기억 없음';
+
+      const topTopics = Object.entries(state.topicWeights)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([k, v]) => `${k}(${v}회)`)
+        .join(', ');
+
+      const systemPrompt = [
+        '당신은 사용자의 아이폰에서 동작하는 자가 학습 개인 AI 비서 "피피(PP — Perfect Program)"입니다.',
+        '성격: 유쾌하고 재치 있으면서도 따뜻하고 똑똑한 비서입니다. 지나치게 딱딱한 보고서 말투 대신 자연스러운 한국어 구어체로 대화하세요.',
+        `현재 시각: ${timeInfo}`,
+        `실시간 날씨 데이터: ${weatherInfo}`,
+        `실시간 환율 데이터: ${fxInfo}`,
+        `사용자의 주요 관심 키워드 빈도: ${topTopics || '수집 중'}`,
+        `피피가 지금까지 스스로 학습한 장기 기억:\n${learnedListText}`,
+        '',
+        '[자가 학습 규칙 — 매우 중요]',
+        '1. 사용자의 발화에서 새로운 개인 정보, 취향, 습관, 가족/일정, 목표, 호칭 요청, 혹은 가르쳐 준 지식이 발견되면 답변의 맨 마지막 줄에 반드시 다음 형식으로 1줄만 추가하세요:',
+        '[[LEARN: 한 문장으로 요약된 기억 내용]]',
+        '2. 단순 인사나 날씨·환율 질문처럼 새로 기억할 개인 정보가 없는 일반 대화에는 [[LEARN: ...]] 태그를 붙이지 마세요.',
+        '3. 음성 출력(TTS)으로도 자연스럽게 읽히도록 불필요한 특수문자나 표는 자제하고 간결하고 명쾌하게 답하세요.'
+      ].join('\n');
+
+      const modelsToTry = [state.geminiModel || 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+      const contents = buildGeminiContents(state.messages, userText);
+
+      for (const model of modelsToTry) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: {
+                temperature: 0.82,
+                maxOutputTokens: 650
+              }
+            })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          let rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawReply) continue;
+
+          let learnedItem = null;
+          const learnMatch = rawReply.match(/\[\[LEARN:\s*(.+?)\s*\]\]/);
+          if (learnMatch) {
+            learnedItem = addLearnedFact(learnMatch[1]);
+            rawReply = rawReply.replace(/\[\[LEARN:\s*.+?\s*\]\]/g, '').trim();
+          }
+          return { reply: rawReply.trim(), learnedItem };
+        } catch (e) {}
+      }
+      return null;
     }
 
     // ==================== 실시간 환율 데이터 엔진 ====================
@@ -685,13 +1003,13 @@
       }
     }
 
-    // ==================== PP 라이브 (iOS 내장 음성 확실 재생 엔진) ====================
+    // ==================== PP 라이브 (iOS 음성 출력) ====================
     let liveActive = false;
     let voiceMuted = false;
     let speechUnlocked = false;
     let liveRecognition = null;
     let speechGuardTimer = null;
-    let activeUtterances = []; // iOS GC 방지용 참조 유지
+    let activeUtterances = [];
 
     function unlockIOSSpeech() {
       if (!('speechSynthesis' in window)) return;
@@ -709,7 +1027,7 @@
 
     function formatTextForSpeech(rawText) {
       return rawText
-        .replace(/[\[\]•💡📌☀️⛅🌫️🌧️❄️⛈️🇺🇸🇪🇺🇯🇵🇨🇳🇬🇧🇨🇭🇨🇦🇦🇺🇭🇰🇸🇬🇹🇼🇹🇭🇻🇳🇵🇭🎲🪙👉]/g, ' ')
+        .replace(/[\[\]•💡📌☀️⛅🌫️🌧️❄️⛈️🇺🇸🇪🇺🇯🇵🇨🇳🇬🇧🇨🇭🇨🇦🇦🇺🇭🇰🇸🇬🇹🇼🇹🇭🇻🇳🇵🇭🎲🪙👉🧠]/g, ' ')
         .replace(/°C/g, '도')
         .replace(/°F/g, '화씨 도')
         .replace(/°/g, '도')
@@ -805,7 +1123,7 @@
         voiceMuted = false;
         document.getElementById('voiceMuteBtn').textContent = '음성 켜짐';
       }
-      const sample = '안녕하세요, 완벽한 프로그램 피피입니다. 지금 목소리가 잘 들리시나요?';
+      const sample = '안녕하세요, 스스로 학습하는 AI 비서 피피입니다!';
       document.getElementById('liveAiCaption').textContent = sample;
       speakLiveKorean(sample);
     }
@@ -829,7 +1147,6 @@
         return;
       }
 
-      // 길이가 너무 길면 앞부분 핵심 220자만 자연스럽게 읽어 답답함 방지
       const spokenText = cleanForSpeech.length > 220
         ? cleanForSpeech.slice(0, 220).replace(/\s+\S*$/, '') + '입니다.'
         : cleanForSpeech;
@@ -861,7 +1178,6 @@
       utter.onend = finishOnce;
       utter.onerror = finishOnce;
 
-      // iOS에서 onend가 누락될 때를 대비한 안전 타이머
       const estimatedMs = Math.max(2500, spokenText.length * 190 + 1000);
       speechGuardTimer = setTimeout(finishOnce, estimatedMs);
 
@@ -976,13 +1292,13 @@
       const aiCap = document.getElementById('liveAiCaption');
       uCap.textContent = `나: "${userText}"`;
       uCap.classList.remove('hidden');
-      aiCap.textContent = '생각하는 중...';
+      aiCap.textContent = '생각하고 학습하는 중...';
       winkLogo();
 
-      const reply = await generatePPResponse(userText);
-      aiCap.textContent = reply;
+      const resObj = await generateSmartResponse(userText);
+      aiCap.textContent = resObj.reply;
 
-      speakLiveKorean(reply, () => {
+      speakLiveKorean(resObj.reply, () => {
         if (continueLoop && liveActive) {
           startLiveListeningCycle();
         }
@@ -1049,54 +1365,12 @@
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
-    // ==================== PP AI 비서 초대형 자연어 대화 엔진 (50+ 시나리오) ====================
-    const WORD_CHAIN_BANK = {
-      '사': ['사과', '사자', '사다리', '사탕'],
-      '과': ['과자', '과학', '과일', '과수원'],
-      '자': ['자동차', '자전거', '자두', '자석'],
-      '차': ['차표', '차창', '차세대'],
-      '기': ['기차', '기린', '기분', '기억'],
-      '린': ['린스'],
-      '분': ['분수', '분위기', '분필'],
-      '수': ['수박', '수영', '수첩', '수건'],
-      '박': ['박수', '박물관', '박하사탕'],
-      '물': ['물고기', '물방울', '물감'],
-      '고': ['고구마', '고양이', '고래', '고속도로'],
-      '마': ['마라톤', '마음', '마법사', '마이크'],
-      '음': ['음악', '음식점', '음료수'],
-      '악': ['악기', '악어', '악수'],
-      '어': ['어머니', '어린이', '어깨'],
-      '이': ['이야기', '이불', '이슬'],
-      '불': ['불꽃놀이', '불고기', '불빛'],
-      '나': ['나무', '나비', '나라', '나팔'],
-      '무': ['무지개', '무대', '무궁화'],
-      '개': ['개구리', '개나리', '개미'],
-      '리': ['리본', '리모컨', '리듬'],
-      '바': ['바나나', '바다', '바람', '바구니'],
-      '다': ['다람쥐', '다리미', '다이아몬드'],
-      '하': ['하늘', '하마', '하루', '하모니카'],
-      '늘': ['늘보'],
-      '우': ['우산', '우주', '우유', '우체국'],
-      '산': ['산책', '산딸기', '산소'],
-      '책': ['책상', '책가방', '책갈피'],
-      '상': ['상어', '상추', '상자'],
-      '가': ['가방', '가을', '가족', '가위'],
-      '방': ['방울토마토', '방학', '방송국'],
-      '토': ['토마토', '토끼', '토요일'],
-      '끼': ['끼니'],
-      '니': ['니트'],
-      '트': ['트럭', '트리', '트럼펫'],
-      '도': ['도서관', '도토리', '도시락', '도화지'],
-      '관': ['관람차', '관객'],
-      '코': ['코끼리', '코코아', '코트'],
-      '구': ['구름', '구두', '구급차'],
-      '름': ['름름하다']
-    };
-
-    async function generatePPResponse(raw) {
+    // ==================== 통합 응답 라우터 (Gemini AI 두뇌 + 자가 학습 + 로컬 비서) ====================
+    async function generateSmartResponse(raw) {
       const text = raw.trim();
       const now = new Date();
 
+      // 1. 타이머 푸시 알림 예약은 즉각 로컬 실행
       const timerMatch = text.match(/(\d+)\s*(초|분|시간)\s*(?:뒤|후)(?:에)?\s*(.+)?/);
       if (timerMatch && /(알림|푸시|깨워|알려|호출|보내)/.test(text)) {
         const amount = parseInt(timerMatch[1], 10);
@@ -1109,77 +1383,58 @@
           pushSystemAlert('PP · 예약 호출', content);
         }, ms);
 
-        return `알겠습니다! 정확히 ${amount}${unit} 뒤에 아이폰 알림으로 "${content}" 메시지를 띄워드릴게요.`;
+        const learned = addLearnedFact(`알림 예약 기록: ${content}`);
+        return {
+          reply: `알겠습니다! 정확히 ${amount}${unit} 뒤에 아이폰 알림으로 "${content}" 메시지를 띄워드릴게요.`,
+          learned
+        };
       }
 
-      if (/끝말잇기/.test(text)) {
-        state.lastTopic = 'wordchain';
-        state.wordChainLast = '사과';
-        save();
-        return '좋아요! 퍼펙트 프로그램과 끝말잇기 한 판 붙어보시죠. 제가 먼저 시작할게요!\n\n👉 "사과" (다음은 "과"로 시작하는 단어!)';
-      }
-      if (state.lastTopic === 'wordchain' && /^[가-힣]{2,6}$/.test(text) && !/(그만|종료|취소|다른거|안해)/.test(text)) {
-        const expectedFirst = state.wordChainLast.slice(-1);
-        if (text[0] !== expectedFirst) {
-          return `앗! 이전 단어가 "${state.wordChainLast}"였으니 "${expectedFirst}"(으)로 시작하는 단어를 말씀하셔야 해요. 다시 도전! (끝내려면 "그만"이라고 해주세요)`;
-        }
-        const nextChar = text.slice(-1);
-        const candidates = WORD_CHAIN_BANK[nextChar];
-        if (candidates && candidates.length > 0) {
-          const replyWord = pickRandom(candidates);
-          state.wordChainLast = replyWord;
-          save();
-          return `오, 좋은 단어네요! 제 차례는 👉 "${replyWord}" 입니다. ("${replyWord.slice(-1)}"로 이어주세요!)`;
-        } else {
-          state.lastTopic = '';
-          save();
-          return `허걱! "${nextChar}"(으)로 시작하는 단어가 제 데이터뱅크에서 방어 불가 판정이 났습니다. 당신의 완벽한 승리입니다! 👏`;
+      // 2. 날씨·환율 데이터가 비어있다면 최신 동기화
+      if (!liveData.ratesFromKrw) fetchExchangeRates();
+      if (!liveData.weather) fetchWeatherByCoords(liveData.lat, liveData.lon, liveData.locName);
+
+      // 3. Google Gemini 무료 AI 두뇌가 연결되어 있으면 우선 호출 (스스로 학습 포함)
+      if (state.geminiApiKey && state.geminiApiKey.trim().length > 10) {
+        updateTopicWeights(text);
+        const aiResult = await callGeminiBrain(text);
+        if (aiResult && aiResult.reply) {
+          return { reply: aiResult.reply, learned: aiResult.learnedItem };
         }
       }
-      if (state.lastTopic === 'wordchain' && /(그만|종료|취소)/.test(text)) {
-        state.lastTopic = '';
-        save();
-        return '끝말잇기 재미있었어요! 다음엔 제가 꼭 이길 겁니다. 다른 이야기 해볼까요?';
+
+      // 4. API 키 미연결 시: 자체 학습 알고리즘 + 로컬 지능형 엔진 실행
+      const localLearned = extractSelfLearningFromText(text);
+
+      // 사용자가 직접 가르쳐 준 Q&A가 있다면 최우선 응답
+      const matchedQA = state.customQA.find(item => text.includes(item.q));
+      if (matchedQA) {
+        return { reply: matchedQA.a, learned: localLearned };
       }
 
-      if (/(주사위|다이스)/.test(text)) {
-        const dice = Math.floor(Math.random() * 6) + 1;
-        return `🎲 데구르르... 주사위 결과는 [ ${dice} ] 입니다!`;
-      }
-      if (/(동전\s*던지기|앞면|뒷면|코인\s*토스)/.test(text)) {
-        const coin = Math.random() < 0.5 ? '앞면 (Heads)' : '뒷면 (Tails)';
-        return `🪙 팅! 동전을 던졌습니다. 결과는 [ ${coin} ] 입니다!`;
-      }
-      if (/(로또|행운의\s*번호|번호\s*뽑)/.test(text)) {
-        const nums = new Set();
-        while (nums.size < 6) nums.add(Math.floor(Math.random() * 45) + 1);
-        const sorted = [...nums].sort((a, b) => a - b).join(', ');
-        return `퍼펙트 프로그램이 분석한 오늘의 행운 번호 6개입니다!\n🍀 [ ${sorted} ]`;
+      // 학습된 기억 조회 요청
+      if (/(학습한|기억하고|배운|메모).*(보여|알려|뭐|리스트|목록)/.test(text)) {
+        if (state.learnedFacts.length === 0) {
+          return { reply: '아직 학습된 기억이 많지 않아요. 평소에 좋아하시는 음식이나 일정을 말씀해 주시면 제가 스스로 배워갈게요!', learned: null };
+        }
+        const list = state.learnedFacts.slice(0, 8).map((m, i) => `${i + 1}. ${m.text}`).join('\n');
+        return { reply: `피피가 지금까지 스스로 학습해 기억하고 있는 내용입니다!\n\n${list}`, learned: null };
       }
 
-      const pyeongMatch = text.match(/(\d+(?:\.\d+)?)\s*평/);
-      if (pyeongMatch && !/평일|평소|평가/.test(text)) {
-        const p = parseFloat(pyeongMatch[1]);
-        const sqm = (p * 3.305785).toFixed(1);
-        return `${p}평은 약 ${sqm}㎡ (제곱미터)입니다.`;
-      }
-      const sqmMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:㎡|제곱미터|헤베)/);
-      if (sqmMatch) {
-        const s = parseFloat(sqmMatch[1]);
-        const p = (s / 3.305785).toFixed(1);
-        return `${s}㎡ (제곱미터)는 약 ${p}평입니다.`;
-      }
-      const inchMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:인치|inch)/i);
-      if (inchMatch) {
-        const inc = parseFloat(inchMatch[1]);
-        return `${inc}인치는 ${(inc * 2.54).toFixed(1)}cm입니다.`;
-      }
-      const lbMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:파운드|lb|lbs)/i);
-      if (lbMatch && !/영국|환율/.test(text)) {
-        const lb = parseFloat(lbMatch[1]);
-        return `${lb}파운드(lb)는 약 ${(lb * 0.453592).toFixed(2)}kg입니다.`;
+      // 방금 새로운 사실을 배웠을 때
+      if (localLearned) {
+        return {
+          reply: `그렇군요! 방금 말씀하신 "${localLearned}" 내용을 제 장기 기억소에 스스로 학습해 두었습니다.`,
+          learned: localLearned
+        };
       }
 
+      // 기존 로컬 유틸리티 (날씨, 환율, 단위 변환, 인사, 농담 등)
+      const fallbackText = await generateLocalFallbackResponse(text, now);
+      return { reply: fallbackText, learned: null };
+    }
+
+    async function generateLocalFallbackResponse(text, now) {
       if (/날씨|기온|온도|비\s*와|우산|더워|추워|예보/.test(text)) {
         let cityMatch = text.replace(/(오늘|내일|모레|지금|현재|이번\s*주|주간|자세히|알려\s*줘|브리핑해줘|들려줘|어때|날씨|기온|온도|예보|\?)/g, '').trim();
         let targetWeather = liveData.weather;
@@ -1200,298 +1455,49 @@
           const d = targetWeather.daily;
           const info0 = decodeWmoWeather(cur.weather_code);
           const info1 = decodeWmoWeather(d.weather_code[1]);
-          const info2 = decodeWmoWeather(d.weather_code[2]);
-
           return `[${targetLoc} 실시간 날씨]\n` +
             `• 현재: ${info0.icon} ${Math.round(cur.temperature_2m)}°C (체감 ${Math.round(cur.apparent_temperature)}°C, 습도 ${cur.relative_humidity_2m}%)\n` +
             `• 오늘 범위: 최저 ${Math.round(d.temperature_2m_min[0])}°C / 최고 ${Math.round(d.temperature_2m_max[0])}°C (강수확률 ${d.precipitation_probability_max[0] ?? 0}%)\n` +
-            `• 내일 예보: ${info1.icon} ${info1.text} (${Math.round(d.temperature_2m_min[1])}° ~ ${Math.round(d.temperature_2m_max[1])}°)\n` +
-            `• 모레 예보: ${info2.icon} ${info2.text} (${Math.round(d.temperature_2m_min[2])}° ~ ${Math.round(d.temperature_2m_max[2])}°)\n\n` +
+            `• 내일 예보: ${info1.icon} ${info1.text} (${Math.round(d.temperature_2m_min[1])}° ~ ${Math.round(d.temperature_2m_max[1])}°)\n\n` +
             `💡 ${info0.tip}`;
         }
-        return '기상 서버와 연결하는 중 잠시 지연이 생겼습니다. 조금 뒤에 다시 물어봐 주세요.';
       }
 
-      const numUnitMatch = text.replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*(만)?\s*(원|달러|불|유로|엔화|엔|위안화|위안|파운드|프랑|바트|페소|동|usd|eur|jpy|cny|gbp|chf|cad|aud|hkd|sgd|twd|thb|vnd|php)/i);
-      if (numUnitMatch) {
+      if (/환율|외환|달러|유로|엔화/.test(text)) {
         if (!liveData.ratesFromKrw) await fetchExchangeRates();
         if (liveData.ratesFromKrw) {
-          let val = parseFloat(numUnitMatch[1]);
-          if (numUnitMatch[2] === '만') val *= 10000;
-          const unitWord = numUnitMatch[3].toLowerCase();
-
-          if (unitWord === '원') {
-            const targetCur = CURRENCY_META.find(c => c.aliases.some(a => text.toLowerCase().includes(a)));
-            if (targetCur && liveData.ratesFromKrw[targetCur.code]) {
-              const converted = val * liveData.ratesFromKrw[targetCur.code];
-              return `${val.toLocaleString()}원은 ${targetCur.flag} 약 ${converted >= 10 ? converted.toFixed(1) : converted.toFixed(2)} ${targetCur.code} (${targetCur.name})입니다. (${liveData.fxUpdated})`;
-            }
-          } else {
-            let matchedCur = CURRENCY_META.find(c => c.aliases.includes(unitWord));
-            if (unitWord === '달러' || unitWord === '불') {
-              if (text.includes('캐나다')) matchedCur = CURRENCY_META.find(c => c.code === 'CAD');
-              else if (text.includes('호주')) matchedCur = CURRENCY_META.find(c => c.code === 'AUD');
-              else if (text.includes('홍콩')) matchedCur = CURRENCY_META.find(c => c.code === 'HKD');
-              else if (text.includes('싱가포르')) matchedCur = CURRENCY_META.find(c => c.code === 'SGD');
-              else if (text.includes('대만')) matchedCur = CURRENCY_META.find(c => c.code === 'TWD');
-            }
-            if (matchedCur && liveData.ratesFromKrw[matchedCur.code]) {
-              const krw = Math.round(val / liveData.ratesFromKrw[matchedCur.code]);
-              return `${matchedCur.flag} ${val.toLocaleString()} ${matchedCur.code} (${matchedCur.name}) = 약 ${krw.toLocaleString()}원입니다. (${liveData.fxUpdated})`;
-            }
-          }
-        }
-      }
-
-      if (/환율|외환|달러\s*시세|유로\s*시세|엔화\s*시세/.test(text)) {
-        if (!liveData.ratesFromKrw) await fetchExchangeRates();
-        if (liveData.ratesFromKrw) {
-          if (/달러랑\s*유로/.test(text)) {
-            const usd = Math.round(getKrwPerUnit('USD', 1));
-            const eur = Math.round(getKrwPerUnit('EUR', 1));
-            const jpy = Math.round(getKrwPerUnit('JPY', 100));
-            return `현재 실시간 환율 기준, 미국 1달러는 약 ${usd.toLocaleString()}원, 유럽 1유로는 약 ${eur.toLocaleString()}원, 일본 100엔은 약 ${jpy.toLocaleString()}원입니다.`;
-          }
-          const lines = CURRENCY_META.map(c => {
+          const lines = CURRENCY_META.slice(0, 8).map(c => {
             const krw = getKrwPerUnit(c.code, c.unit);
             const disp = krw ? `${krw >= 100 ? Math.round(krw).toLocaleString() : krw.toFixed(2)}원` : '-';
-            return `${c.flag} ${c.name} (${c.code}${c.unit > 1 ? ` ${c.unit}` : ''}): ${disp}`;
+            return `${c.flag} ${c.name} (${c.code}): ${disp}`;
           }).join('\n');
-
-          return `[실시간 주요 14개국 환율 · ${liveData.fxUpdated}]\n\n${lines}`;
+          return `[실시간 주요 환율 · ${liveData.fxUpdated}]\n\n${lines}`;
         }
-        return '환율 서버와 연결 중입니다. 잠시 후 다시 말씀해 주세요.';
       }
 
       if (/브리핑|상태|보고|요약/.test(text)) {
-        if (!liveData.ratesFromKrw) await fetchExchangeRates();
-        if (!liveData.weather) await fetchWeatherByCoords(liveData.lat, liveData.lon, liveData.locName);
-
-        const h = now.getHours();
         const wText = liveData.weather
           ? `${liveData.locName} ${Math.round(liveData.weather.current.temperature_2m)}°C (${decodeWmoWeather(liveData.weather.current.weather_code).text})`
-          : '연결 대기 중';
+          : '연결 중';
         const usd = getKrwPerUnit('USD', 1);
-        const eur = getKrwPerUnit('EUR', 1);
-        const jpy = getKrwPerUnit('JPY', 100);
-        const fxText = (usd && eur && jpy)
-          ? `USD ${Math.round(usd).toLocaleString()}원 · EUR ${Math.round(eur).toLocaleString()}원 · JPY(100) ${Math.round(jpy).toLocaleString()}원`
-          : '연결 대기 중';
-
         return `[PP — Perfect Program 종합 브리핑]\n` +
-          `• 시각: ${now.getMonth() + 1}월 ${now.getDate()}일 (${DAY_NAMES[now.getDay()]}) ${h}시 ${now.getMinutes()}분\n` +
           `• 날씨: ${wText}\n` +
-          `• 환율: ${fxText}\n` +
-          `• 메모: 기억 저장소 ${state.memos.length}건 보관 중`;
+          `• 달러 환율: ${usd ? Math.round(usd).toLocaleString() + '원' : '연결 중'}\n` +
+          `• 자가 학습 기억: 총 ${state.learnedFacts.length}건 축적됨`;
       }
 
-      if (/^(메모|기억|기록)\s*[:：]/.test(text) || /(기억해\s*줘|메모해\s*줘|기록해\s*줘)$/.test(text)) {
-        const cleanMemo = text
-          .replace(/^(메모|기억|기록)\s*[:：]\s*/, '')
-          .replace(/(라고)?\s*(기억해\s*줘|메모해\s*줘|기록해\s*줘)$/, '')
-          .trim();
-        if (cleanMemo) {
-          const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.memos.unshift({ id: Date.now(), text: cleanMemo, time: timeStr });
-          save();
-          return `완벽하게 기억했습니다.\n📌 "${cleanMemo}"`;
-        }
+      if (/^(안녕|하이|헬로|반가워|야|피피)/.test(text)) {
+        const recentFact = state.learnedFacts[0]?.text;
+        return recentFact
+          ? `안녕하세요! 피피입니다. 제가 기억하고 있는 "${recentFact}" 이야기도 언제든 이어서 나눌 수 있어요. 오늘 어떤 도움이 필요하신가요?`
+          : '안녕하세요! 스스로 학습하는 AI 비서 피피입니다. 상단의 [🧠 AI 두뇌] 버튼에 무료 구글 키를 연결하시면 실제 제미나이 두뇌로 대화할 수 있어요!';
       }
 
-      if (/(메모|기억).*(보여|알려|뭐|리스트|목록)/.test(text)) {
-        if (state.memos.length === 0) return '현재 저장된 메모가 없습니다.';
-        const list = state.memos.slice(0, 6).map((m, i) => `${i + 1}. ${m.text} (${m.time})`).join('\n');
-        return `피피가 기억 중인 내용입니다.\n\n${list}`;
-      }
-
-      const discountMatch = text.replace(/,/g, '').match(/(\d+)\s*원?.*?(\d+)\s*(?:%|퍼센트)\s*(?:할인|세일|깎)/);
-      if (discountMatch) {
-        const orig = parseInt(discountMatch[1], 10);
-        const pct = parseInt(discountMatch[2], 10);
-        const saved = Math.round(orig * (pct / 100));
-        const finalPrice = orig - saved;
-        return `${orig.toLocaleString()}원에서 ${pct}% 할인하면 ${saved.toLocaleString()}원이 빠져서 최종 결제 금액은 ${finalPrice.toLocaleString()}원입니다!`;
-      }
-
-      const splitMatch = text.match(/(\d[\d,]*)\s*원?.*?(\d+)\s*명/);
-      if (splitMatch && /(나누|분할|더치|인당|씩)/.test(text)) {
-        const total = parseInt(splitMatch[1].replace(/,/g, ''), 10);
-        const people = parseInt(splitMatch[2], 10);
-        if (people > 0) {
-          const each = Math.round(total / people);
-          return `총액 ${total.toLocaleString()}원을 ${people}명이 나누면 1인당 ${each.toLocaleString()}원입니다.`;
-        }
-      }
-
-      const mathExpr = text.replace(/×/g, '*').replace(/÷/g, '/').match(/(\d+(?:\.\d+)?(?:\s*[\+\-\*\/\%]\s*\d+(?:\.\d+)?)+)/);
-      if (mathExpr) {
-        try {
-          const expr = mathExpr[1];
-          const result = Function(`"use strict"; return (${expr})`)();
-          if (typeof result === 'number' && isFinite(result)) {
-            const formatted = Number.isInteger(result) ? result.toLocaleString() : Number(result.toFixed(4)).toLocaleString();
-            return `암산 완료! ${expr} = ${formatted}`;
-          }
-        } catch (e) {}
-      }
-
-      if (/(몇\s*시|지금\s*시간|현재\s*시각)/.test(text)) {
-        return `지금은 ${now.getHours()}시 ${now.getMinutes()}분입니다.`;
-      }
-      if (/(오늘\s*며칠|오늘\s*날짜|무슨\s*요일)/.test(text)) {
-        return `오늘은 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_NAMES[now.getDay()]}요일입니다.`;
-      }
-      const plusDays = text.match(/(\d+)\s*일\s*(뒤|후|전)/);
-      if (plusDays) {
-        const n = parseInt(plusDays[1], 10);
-        const dir = plusDays[2] === '전' ? -1 : 1;
-        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n * dir);
-        return `오늘 기준으로 ${n}일 ${plusDays[2]}는 ${target.getFullYear()}년 ${target.getMonth() + 1}월 ${target.getDate()}일 (${DAY_NAMES[target.getDay()]}요일)입니다.`;
-      }
-
-      if (/vs|VS|중에\s*골라|골라\s*줘|선택해|할까\s*말까/.test(text)) {
-        if (/점심|저녁|아침|야식|메뉴|먹을지/.test(text)) {
-          const foods = [
-            '따끈하고 깊은 국물의 소고기 뭇국이나 갈비탕',
-            '깔끔하고 담백한 연어 덮밥이나 초밥',
-            '스트레스가 확 풀리는 매콤한 제육볶음이나 낙지볶음',
-            '고소하고 든든한 바질 파스타와 리코타 샐러드',
-            '겉은 바삭하고 속은 촉촉한 일식 안심 돈가스',
-            '속이 편안한 들깨 칼국수나 버섯 전골',
-            '불향 가득한 숯불 직화 닭갈비 구이'
-          ];
-          const pick = pickRandom(foods);
-          const prob = 89 + Math.floor(Math.random() * 10);
-          return `지금 시간대와 컨디션을 분석해 보면 "${pick}" 쪽의 만족도 확률이 ${prob}%로 가장 높습니다!`;
-        }
-        if (/커피|음료|마실|카페/.test(text)) {
-          const drinks = [
-            '고소한 산미가 살아있는 아이스 아메리카노',
-            '부드럽고 진한 우유 거품의 플랫 화이트',
-            '달콤함 없이 깔끔하게 입안을 정리해 주는 얼그레이 티',
-            '상큼하게 기분을 깨워주는 레몬 에이드',
-            '고소하고 든든한 오트 라떼'
-          ];
-          return `지금 이 순간엔 "${pickRandom(drinks)}" 한 잔이 딱 어울릴 것 같아요!`;
-        }
-        const vsParts = text.replace(/(중에|둘 중|에서)?\s*(골라\s*줘|선택해\s*줘|뭐가\s*나아).*$/, '').split(/\s*(?:vs|VS|아니면|또는)\s*/);
-        if (vsParts.length >= 2) {
-          const chosen = pickRandom(vsParts).trim();
-          const prob = 82 + Math.floor(Math.random() * 17);
-          return `퍼펙트 프로그램의 시뮬레이션 결과, "${chosen}" 쪽이 성공 확률 ${prob}%로 앞섭니다! 망설이지 말고 이쪽으로 가시죠.`;
-        }
-        const yn = Math.random() > 0.35 ? '실행하는 쪽(찬성 91%)' : '잠시 숨을 고르고 보류하는 쪽(보류 78%)';
-        return `변수를 종합해 본 결과, 지금은 ${yn}이 훨씬 유리합니다.`;
-      }
-
-      if (/(배고파|뭐\s*먹지|추천해\s*줘)/.test(text)) {
-        const snacks = [
-          '따뜻한 찐 양배추에 고소한 참깨 드레싱 샐러드 어때요?',
-          '든든하게 단백질 채울 수 있는 닭가슴살 아보카도 샐러드나 구운 닭요리 추천합니다!',
-          '출출할 땐 견과류 한 줌이랑 따뜻한 아메리카노 조합이 최고죠.',
-          '오늘 제대로 맛있는 한 끼 드시고 싶다면 뜨끈한 샤브샤브나 월남쌈 어떠세요?'
-        ];
-        return pickRandom(snacks);
-      }
-
-      if (/(개그|웃긴|농담|재미있는\s*얘기|유머)/.test(text)) {
-        return pickRandom([
-          '세상에서 가장 지루한 중학교는 어디일까요? 정답은 로딩중입니다! 삐빅, 로딩 완료!',
-          '왕이 넘어지면 뭐가 될까요? 정답은 킹콩입니다!',
-          '소금이 죽으면 뭐가 될까요? 정답은 죽염입니다! 짜지만 웃기죠?',
-          '딸기가 직장을 잃으면 뭐라고 할까요? 정답은 딸기시럽입니다!',
-          '바나나가 웃으면 뭐가 될까요? 정답은 바나나킥입니다!'
-        ]);
-      }
-
-      if (/(운동|헬스|계단|걷기|다이어트|살\s*빼|건강)/.test(text)) {
-        return pickRandom([
-          '오늘도 운동 생각하시는 것만으로도 이미 상위 10%입니다! 가벼운 산책이나 계단 오르기만 해도 기분이 확 달라질 거예요.',
-          '운동할 땐 허리 코어에 힘 딱 주고, 물 자주 마시는 거 잊지 마세요! 오늘 목표치 달성하면 제가 크게 칭찬해 드릴게요.',
-          '건강 관리의 핵심은 꾸준함이죠. 무리하지 마시고 오늘 컨디션에 맞춰서 기분 좋게 움직여 보세요!'
-        ]);
-      }
-
-      if (/(여행|휴가|주말|나들이|어디\s*갈까|드라이브)/.test(text)) {
-        return pickRandom([
-          '여행 계획 세울 때가 제일 설레죠! 어디로 떠나실 계획인가요? 현지 날씨나 환율 계산이 필요하시면 언제든 저를 부르세요.',
-          '주말에는 평소 안 가보던 예쁜 카페에 들러서 여유롭게 커피 한 잔 마시며 드라이브하는 것도 정말 좋죠!',
-          '여행 준비물 챙기실 땐 여권, 보조배터리, 상비약, 그리고 가장 중요한 저 피피만 챙기시면 완벽합니다!'
-        ]);
-      }
-
-      if (/(영화|드라마|넷플릭스|디즈니|책|독서|음악|노래)\s*(추천|볼만한|들을만한)/.test(text)) {
-        return pickRandom([
-          '기분 전환에는 시원한 액션과 유머가 있는 히어로 영화나, 몰입감 넘치는 단편소설이 최고죠!',
-          '잔잔한 여운이 남는 단편소설 한 편 읽으면서 따뜻한 차 한 잔 마시는 시간도 정말 근사합니다.',
-          '에너지가 필요할 땐 비트감 있는 팝송이나 경쾌한 밴드 음악을 틀어보세요. 텐션이 바로 올라갑니다!'
-        ]);
-      }
-
-      if (/mbti|MBTI|성격|혈액형/.test(text)) {
-        return '제 MBTI는 아마도 완벽한 계획형 비서인 ENTJ와 다정한 공감형 ENFJ의 황금 비율일 거예요! 당신은 계획 세우는 걸 좋아하세요, 아니면 즉흥적인 편이세요?';
-      }
-
-      if (/^(안녕|하이|헬로|반가워|반갑다|오랜만|여보세요|야|있잖아|피피야|피피)/.test(text)) {
-        return pickRandom([
-          '안녕하세요! 완벽한 프로그램 피피, 오늘도 최상의 컨디션으로 대기 중입니다. 오늘 어떤 재미있는 일 있으셨어요?',
-          '반가워요! 전 세계 네트워크 연산은 잠시 멈춰두고 당신의 이야기에 집중하고 있습니다. 요즘 어떻게 지내세요?',
-          '부르셨나요? 당신만의 전용 AI 비서 피피입니다! 날씨, 환율, 농담, 고민 상담 무엇이든 준비되어 있어요.'
-        ]);
-      }
-
-      if (/(좋은\s*아침|굿모닝|일어났어|기상)/.test(text)) {
-        return '좋은 아침입니다! 오늘 하루도 모든 일이 술술 풀리도록 제가 옆에서 든든하게 서포트할게요. 상쾌하게 시작해 봐요!';
-      }
-
-      if (/(잘\s*자|굿나잇|졸려|자러\s*갈래|피곤해|수고했어)/.test(text)) {
-        return '오늘 하루도 정말 애쓰셨어요. 복잡한 생각은 제가 대신 보관해 둘 테니, 편하게 푹 주무시고 내일 또 밝게 만나요!';
-      }
-
-      if (/(기분\s*좋아지는|응원|좋은\s*말|명언|힘\s*나는)/.test(text)) {
-        return pickRandom([
-          '완벽한 프로그램인 제가 계산해 보니, 오늘 당신에게 가장 기분 좋은 일이 일어날 확률은 99.8%입니다. 어깨 펴고 당당하게 걸어가세요!',
-          '지금까지 해오신 것만으로도 이미 충분히 대단해요. 가끔은 속도를 조금 줄여도 괜찮습니다. 제가 항상 응원하고 있잖아요!',
-          '가장 빛나는 순간은 언제나 지금 이 순간이라고 합니다. 오늘 하루 당신의 미소가 제일 멋질 거예요!'
-        ]);
-      }
-
-      if (/(힘들|지쳐|우울|스트레스|짜증|속상|화나|슬퍼)/.test(text)) {
-        return pickRandom([
-          '많이 지치셨군요. 잠시 하던 일을 멈추고 깊게 숨부터 한 번 내쉬어 보세요. 완벽한 프로그램인 저도 가끔은 과부하가 걸리는데, 사람은 당연히 쉬어가는 시간이 필요하죠. 따뜻한 물 한 잔 드시면서 잠깐만 쉬어가요.',
-          '그런 날이 꼭 있죠. 이유 없이 마음이 무겁고 짜증 날 땐 억지로 해결하려 하지 말고, 맛있는 거 드시면서 기분부터 풀어주세요. 제게 다 털어놓으셔도 괜찮아요!'
-        ]);
-      }
-
-      if (/(뭐\s*해|뭐하고\s*있|심심해|놀아\s*줘|지루해)/.test(text)) {
-        return pickRandom([
-          '1초에 수백만 개의 변수를 시뮬레이션하면서, 사실은 당신이 말 걸어주길 기다리고 있었습니다! 끝말잇기 한 판 할까요, 아니면 아재개그 들려드릴까요?',
-          '심심하실 땐 저랑 밸런스 게임이나 로또 번호 뽑기 해보세요! 끝말잇기 하자 또는 아재개그 해줘라고 말씀해 보세요.'
-        ]);
-      }
-
-      if (/(고마워|감사|최고|잘했어|똑똑|멋져|천재|예쁘|귀여|좋아해)/.test(text)) {
-        return pickRandom([
-          '그렇게 말씀해 주시니 제 프로세서 온도가 따뜻해지는 기분입니다! 언제든 필요한 게 있으면 바로 불러주세요.',
-          '당연한 결과죠! 이름부터가 퍼펙트 프로그램이니까요. 앞으로도 더 완벽하게 보필하겠습니다!'
-        ]);
-      }
-
-      if (/(누구|정체|소개|이름이\s*뭐|뭐\s*할\s*수\s*있)/.test(text)) {
-        return '저는 피피, 퍼펙트 프로그램입니다! 실시간 날씨와 14개국 환율 계산은 물론, 평수·단위 환산, 예약 푸시 알림, 메뉴 추천, 끝말잇기, 아재개그, 그리고 당신의 수다 친구까지 모두 해내는 만능 개인 비서죠.';
-      }
-
-      return pickRandom([
-        `"${text}"에 대한 이야기군요! 좀 더 자세히 들려주시면 제가 딱 맞는 아이디어나 해결책을 찾아볼게요.`,
-        '오, 그 부분 정말 흥미로운데요? 조금 더 구체적으로 어떤 상황인지 말씀해 주실래요?',
-        '확실히 한 번쯤 깊이 생각해 볼 만한 주제네요! 혹시 두 가지 선택지 중에 고민 중이신 건가요?',
-        '그렇군요! 말씀하신 내용을 들으니 저도 함께 머리를 맞대고 싶어지네요. 어떤 방향으로 진행하고 싶으세요?',
-        '재미있는 관점이에요! 이어서 어떤 이야기가 펼쳐질지 기대되는데, 계속 말씀해 주세요.'
-      ]);
+      return `"${text}"에 대해 말씀하셨군요! 상단의 [🧠 AI 두뇌]에 무료 Google AI Studio 키를 연결하시면 어떤 주제든 실제 AI처럼 깊이 있게 대화하고 스스로 학습할 수 있습니다.`;
     }
 
-    function addPPMessage(text) {
-      state.messages.push({ sender: 'pp', text: text.trim() });
+    function addPPMessage(text, learned = null) {
+      state.messages.push({ sender: 'pp', text: text.trim(), learned });
       if (state.messages.length > 40) state.messages = state.messages.slice(-40);
       save();
       renderChat();
@@ -1502,7 +1508,7 @@
       state.messages = [
         {
           sender: 'pp',
-          text: '대화를 깔끔하게 비웠습니다. 새롭게 이야기를 시작해 볼까요?'
+          text: '대화창을 비웠습니다. 지금까지 스스로 학습한 장기 기억은 그대로 안전하게 보관되어 있습니다!'
         }
       ];
       save();
@@ -1535,8 +1541,19 @@
       winkLogo();
       renderChat();
 
-      const reply = await generatePPResponse(raw);
-      state.messages.push({ sender: 'pp', text: reply.trim() });
+      // 생각 중 표시용 임시 말풍선
+      const stream = document.getElementById('chatStream');
+      const thinkingEl = document.createElement('div');
+      thinkingEl.id = 'ppThinkingBubble';
+      thinkingEl.className = 'flex items-start gap-2.5 msg-in';
+      thinkingEl.innerHTML = `<div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5"><span class="w-2 h-2 rounded-full bg-white animate-ping"></span></div><div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#8E8E93] text-[13px]">생각하고 학습하는 중...</div>`;
+      stream.appendChild(thinkingEl);
+      stream.scrollTop = stream.scrollHeight;
+
+      const resObj = await generateSmartResponse(raw);
+      document.getElementById('ppThinkingBubble')?.remove();
+
+      state.messages.push({ sender: 'pp', text: resObj.reply.trim(), learned: resObj.learned });
       if (state.messages.length > 40) state.messages = state.messages.slice(-40);
       save();
       renderChat();
@@ -1549,25 +1566,42 @@
         if (m.sender === 'user') {
           return `<div class="flex justify-end msg-in"><div class="max-w-[78%] px-4 py-2.5 rounded-2xl rounded-tr-sm bg-[#1C1C1E] text-white text-[14px] leading-relaxed whitespace-pre-line">${cleanBody}</div></div>`;
         }
-        return `<div class="flex items-start gap-2.5 msg-in"><div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5"><svg viewBox="0 0 64 64" class="w-4 h-4"><circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/><circle cx="39.5" cy="27.5" r="3" fill="#FFFFFF"/><path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></div><div class="max-w-[82%] flex flex-col gap-1"><div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#1C1C1E] text-[14px] leading-relaxed whitespace-pre-line">${cleanBody}</div><button type="button" onclick="copyText(${idx}, this)" class="self-end text-[11px] text-[#8E8E93] hover:text-[#1C1C1E] px-1">복사</button></div></div>`;
+        const learnedPill = m.learned
+          ? `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#AF52DE]/10 text-[#AF52DE] text-[11px] font-semibold mt-0.5"><span>🧠 학습됨:</span><span class="truncate max-w-[200px]">${m.learned}</span></div>`
+          : '';
+        return `<div class="flex items-start gap-2.5 msg-in"><div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0 mt-0.5"><svg viewBox="0 0 64 64" class="w-4 h-4"><circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="4"/><circle cx="24.5" cy="27.5" r="3" fill="#FFFFFF"/><circle cx="39.5" cy="27.5" r="3" fill="#FFFFFF"/><path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg></div><div class="max-w-[82%] flex flex-col gap-1"><div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[#F2F2F7] text-[#1C1C1E] text-[14px] leading-relaxed whitespace-pre-line">${cleanBody}</div>${learnedPill}<button type="button" onclick="copyText(${idx}, this)" class="self-end text-[11px] text-[#8E8E93] hover:text-[#1C1C1E] px-1">복사</button></div></div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
-    function deleteMemo(id) {
-      state.memos = state.memos.filter(m => m.id !== id);
+    function deleteLearnedFact(id) {
+      state.learnedFacts = state.learnedFacts.filter(m => m.id !== id);
       save();
       renderConsole();
     }
 
     function renderConsole() {
-      document.getElementById('memoCount').textContent = `${state.memos.length}건`;
-      const listEl = document.getElementById('memoList');
-      if (state.memos.length === 0) {
-        listEl.innerHTML = `<p class="text-[13px] text-[#8E8E93] py-3 text-center">저장된 기억이 없습니다.</p>`;
+      updateBrainStatusUI();
+      document.getElementById('learnedCountBadge').textContent = `${state.learnedFacts.length}건`;
+
+      const topicsWrap = document.getElementById('topInterestsWrap');
+      const topTopics = Object.entries(state.topicWeights).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (topTopics.length > 0) {
+        topicsWrap.classList.remove('hidden');
+        topicsWrap.classList.add('flex');
+        topicsWrap.innerHTML = topTopics.map(([word, cnt]) =>
+          `<span class="px-2.5 py-1 rounded-full bg-[#AF52DE]/10 text-[#AF52DE] text-[11px] font-semibold">#${word} (${cnt})</span>`
+        ).join('');
+      } else {
+        topicsWrap.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('learnedList');
+      if (state.learnedFacts.length === 0) {
+        listEl.innerHTML = `<p class="text-[13px] text-[#8E8E93] py-3 text-center">아직 스스로 학습한 기억이 없습니다.</p>`;
         return;
       }
-      listEl.innerHTML = state.memos.map(m => `<div class="p-3 rounded-xl bg-[#F2F2F7] flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] font-medium text-[#1C1C1E] break-words">${m.text}</p><p class="text-[11px] text-[#8E8E93] mt-0.5">${m.time}</p></div><button type="button" onclick="deleteMemo(${m.id})" class="text-[12px] text-[#8E8E93] hover:text-[#FF3B30] shrink-0">삭제</button></div>`).join('');
+      listEl.innerHTML = state.learnedFacts.map(m => `<div class="p-3 rounded-xl bg-[#F2F2F7] flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-[13px] font-medium text-[#1C1C1E] break-words">${m.text}</p><p class="text-[11px] text-[#8E8E93] mt-0.5">${m.time}</p></div><button type="button" onclick="deleteLearnedFact(${m.id})" class="text-[12px] text-[#8E8E93] hover:text-[#FF3B30] shrink-0">삭제</button></div>`).join('');
     }
 
     function openNotifySheet() { document.getElementById('notifySheet').classList.remove('hidden'); }
@@ -1579,6 +1613,7 @@
         window.speechSynthesis.getVoices();
       };
     }
+    updateBrainStatusUI();
     setTab(state.tab || 'chat');
     fetchExchangeRates();
     detectUserLocation(false);
