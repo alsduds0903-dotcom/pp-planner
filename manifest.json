@@ -1,16 +1,24 @@
 {
   "name": "PP — Perfect Program",
   "short_name": "PP",
-  "start_url": "/pp-planner/",
-  "scope": "/pp-planner/",
+  "description": "자가 학습 개인 AI 비서 피피",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F2F2F7",
-  "theme_color": "#F2F2F7",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231C1C1E'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='26'/%3E%3Ccircle cx='202' cy='224' r='20' fill='%23FFFFFF'/%3E%3Ccircle cx='310' cy='224' r='20' fill='%23FFFFFF'/%3E%3Cpath d='M188 288 Q256 356 324 288' fill='none' stroke='%23FFFFFF' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "src": "/icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
